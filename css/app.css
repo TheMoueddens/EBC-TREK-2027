@@ -287,6 +287,60 @@ details.note>summary{cursor:pointer;padding:15px 0;font-weight:600;font-size:14.
 details.note>summary::before{content:"▸ ";color:var(--ink3)} details.note[open]>summary::before{content:"▾ "}
 details.note[open]{padding-bottom:12px} details.note h3{margin-top:22px}
 
+/* personal goals in the per-person cards */
+.stat .role-h{display:flex;align-items:center;gap:9px}
+.stat .role-h .icon{opacity:0;transition:.15s} .stat:hover .role-h .icon,.stat:focus-within .role-h .icon{opacity:1}
+@media (hover:none){ .stat .role-h .icon{opacity:.55} }
+.goal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2);cursor:pointer}
+.goal-h{display:flex;align-items:baseline;gap:8px}
+.goal-h small{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.goal-h b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.goal-h .pc{margin-left:auto;font-size:17px;font-weight:700;color:var(--c)}
+.gbar{position:relative;margin:7px 0 6px;height:14px}
+.gbar i{position:absolute;left:0;height:5px;border-radius:99px;background:var(--c);display:block;min-width:2px}
+.gbar .gb-d{top:0} .gbar .gb-e{top:9px;opacity:.5}
+.gbar::before,.gbar::after{content:"";position:absolute;left:0;right:0;height:5px;border-radius:99px;background:#232c36}
+.gbar::before{top:0} .gbar::after{top:9px}
+.gbar i{z-index:1}
+.gbar u{position:absolute;top:-2px;width:2px;height:18px;margin-left:-1px;background:var(--gold);opacity:.8;z-index:2;border-radius:2px}
+.goal-f{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--ink3)}
+.goal-by{font-size:11px;color:var(--ink3);margin-top:3px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+
+/* the 3D trail */
+.card.trail{margin:0 0 18px} .trail .tw-h{margin:-4px 0 12px;max-width:76ch}
+.tw{position:relative;margin:0 -4px}
+.tw .chart{width:100%}
+.tw svg{width:100%;height:auto;display:block;overflow:visible}
+.tw svg .gl{stroke:rgba(255,255,255,.07);stroke-width:1}
+.tw svg .ax{fill:var(--ink3);font-size:11px}
+.tw svg .axt{fill:var(--ink3);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.tw svg .rfill{fill:url(#rtg)}
+.tw svg .rline{fill:none;stroke:rgba(242,196,109,.7);stroke-width:2;stroke-linejoin:round}
+.tw svg .rl{fill:rgba(242,196,109,.72);font-size:10.5px;font-weight:600}
+.tw svg .rl.big{fill:var(--gold);font-size:11.5px}
+.tw svg .uline{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.tw svg .togo{stroke-width:1.2;stroke-dasharray:3 4;opacity:.4}
+.tw svg .goalr{fill:none;stroke-width:1.6;stroke-dasharray:2.5 3.5;opacity:.8}
+.tw svg .summit{fill:#e8ebef}
+.tw svg .ul{font-size:11.5px;font-weight:700}
+.tw svg .empty{fill:var(--ink3);font-size:13px}
+.tw svg .pt{cursor:pointer;outline:none;transition:r .12s}
+.tw svg .pt:hover,.tw svg .pt:focus{stroke:#fff;stroke-width:1.6}
+.tt{position:absolute;pointer-events:none;opacity:0;transform:translate(14px,-50%);transition:opacity .12s;
+  background:#232c36;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12px;max-width:230px;z-index:3;box-shadow:0 10px 30px -12px rgba(0,0,0,.8)}
+.tt.flip{transform:translate(calc(-100% - 14px),-50%)}
+.tt.on{opacity:1} .tt b{display:block;font-size:12.5px} .tt em{display:block;font-style:normal;color:var(--ink3);font-size:11.5px;margin-top:1px}
+.tlegend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12px;color:var(--ink2)}
+.tlegend span{display:inline-flex;align-items:center;gap:7px}
+.tlegend i{width:16px;height:3px;border-radius:2px;background:var(--c,var(--ink3))}
+.tlegend em{font-style:normal;color:var(--ink3)}
+.tlegend .rt i{background:var(--gold);opacity:.6}
+.tlegend .gl i{width:10px;height:10px;border-radius:50%;background:none;border:1.6px dashed var(--ink3)}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:2px}
+.seg button{background:none;border:0;padding:4px 10px;border-radius:7px;font-size:12px;color:var(--ink3);cursor:pointer}
+.seg button:hover{color:var(--ink2)} .seg button.on{background:var(--card2);color:var(--ink);box-shadow:var(--sh)}
+
 /* editable copy blocks */
 .copy{position:relative;padding-right:30px}
 .copy>p{margin:0} .copy.lede{margin:-4px 0 18px;max-width:70ch;font-size:14px}
@@ -355,7 +409,8 @@ details.note[open]{padding-bottom:12px} details.note h3{margin-top:22px}
   .burger{display:block;position:fixed;top:12px;left:12px;z-index:30;background:rgba(15,18,22,.8);border:1px solid var(--line);color:var(--ink);border-radius:10px;width:42px;height:42px;font-size:20px}
   main{margin-left:0;padding:0 16px 40px} .phead,.hero,.dayhero{margin:0 -16px 20px;padding-left:16px;padding-right:16px}
   .grid2,.grid3,.row2,.row3,.row4,.budgetbar .bb-h{grid-template-columns:1fr} .exgrid{grid-template-columns:1fr} .exg.wide{grid-column:auto}
-  .tabs a{padding:9px 12px;font-size:13.5px} .exp-h em{margin-left:0;flex-basis:100%;padding-left:25px} .tiles{grid-template-columns:1fr} dl.gloss{grid-template-columns:1fr} .lists{grid-template-columns:1fr}
+  .tabs a{padding:9px 12px;font-size:13.5px} .trail .ch{flex-wrap:wrap} .seg button{padding:4px 8px;font-size:11.5px}
+  .tw svg .rl{font-size:13px} .tw svg .ax{font-size:13px} .tw svg .ul{font-size:14px} .exp-h em{margin-left:0;flex-basis:100%;padding-left:25px} .tiles{grid-template-columns:1fr} dl.gloss{grid-template-columns:1fr} .lists{grid-template-columns:1fr}
   .hero h1{font-size:34px} .phead h1,.dayhero h1{font-size:28px} .facts{grid-template-columns:repeat(2,1fr)} .gal{grid-template-columns:repeat(2,1fr)}
   .tbl{display:block;overflow-x:auto}
 }

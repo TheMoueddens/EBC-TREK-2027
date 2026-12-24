@@ -24,7 +24,15 @@ A static site with no build step: plain HTML, CSS and JavaScript.
 
 Three tabs, all of them editable in the browser:
 
-- **Log** — the current phase, each person's weekly and all-time totals, and the session log.
+- **Log** — the current phase, each person's card, the shared trail chart, and the session log.
+  Each card carries a **personal goal** (a distance and a climb) with a percentage and a
+  two-part bar — distance on top, climb beneath — and a gold tick marking Base Camp.
+  Left alone, the goal *is* Base Camp: 76.5 km and 4,650 m. Below the cards, one shared
+  **trail chart** plots distance along the bottom against metres climbed up the side: a line
+  per person in their own colour, built from the cardio sessions, drawn over the real trek's
+  profile with a point for every overnight stop. A dashed ring marks each goal and a dotted
+  line shows what is left to it. The view reaches as far as Base Camp, the whole round trip,
+  or Everest's summit for scale. Every point explains itself on hover.
   Logging a session shows the whole regimen as a checklist; tick what you did, fill in the
   sets, reps and minutes, and the session totals add themselves up.
 - **Program** — a timeline. Every item in the phases list is drawn as a bar, every milestone
@@ -48,6 +56,12 @@ Data shapes, all in the `ebc_items` table:
 | `training` | `milestone` | `due`, `done` |
 | `training-log` | `log` | `data.minutes/km/gain/pack`, `data.ex[]` (one entry per exercise ticked) |
 | `training-copy` | `text` | `data.slot` names the paragraph; `body` is the replacement text |
+| `training-goal` | `goal` | one per person: `owner`, `data.km`, `data.gain`, optional `due`. Absent means Base Camp |
+
+The route profile is derived from `js/content.js`: each trekking day's `km` plus a `gain`
+estimate (the day's altitude change plus the climbs it makes and gives back). The round
+trip comes to 127.5 km and 6,600 m, inside the 6,300–7,300 m operators publish. Base Camp
+to the summit is taken as 20 km and 3,485 m on the South Col route.
 
 Family data (tasks, lists, notes, messages, photos) lives in Supabase tables named `ebc_*`.
 The browser never reads those tables directly; it calls the `ebc_*` database functions, which

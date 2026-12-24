@@ -608,6 +608,204 @@
     return pageHead('training', null, 'Adam') + tabs + (tab === 'program' ? trainProgram() : tab === 'regimen' ? trainRegimen() : trainLog());
   };
 
+  // ── the EBC route as a distance / elevation-gain profile ───────────────
+  // Day distances and sleeping altitudes come from js/content.js, where each
+  // trekking day also carries an estimated `gain`: the itinerary's altitude change
+  // plus the climbs that day makes and gives back. The round trip comes to 127.5 km
+  // and 6,600 m, inside the 6,300–7,300 m the trekking operators publish.
+  const SUMMIT_KM = 20, SUMMIT_GAIN = 3485;   // Base Camp → summit, South Col route
+  const ROUTE = (() => {
+    let km = 0, gain = 0;
+    const out = [{ km: 0, gain: 0, label: 'Lukla', sub: '2,840 m · the trek starts here' }];
+    DAYS.filter((d) => d.km).forEach((d) => {
+      km = Math.round((km + d.km) * 10) / 10; gain += d.gain || 0;
+      const bc = /BASE CAMP/i.test(d.title || '');
+      out.push({ km, gain, day: d.n, bc, label: bc ? 'Everest Base Camp' : d.sleep, sub: (bc ? '5,364 m' : fmtNum(d.alt) + ' m') + ' · day ' + d.n });
+    });
+    out[out.length - 1].end = true;
+    return out;
+  })();
+  const R_BC = ROUTE.find((p) => p.bc) || ROUTE[ROUTE.length - 1], R_END = ROUTE[ROUTE.length - 1];
+  const MILE = {
+    bc: { km: R_BC.km, gain: R_BC.gain, label: 'Everest Base Camp', sub: '5,364 m' },
+    trek: { km: R_END.km, gain: R_END.gain, label: 'The whole trek', sub: 'Lukla and back again' },
+    summit: { km: R_BC.km + SUMMIT_KM, gain: R_BC.gain + SUMMIT_GAIN, label: 'Summit of Everest', sub: '8,849 m · there for scale, not for us' },
+  };
+
+  // ── personal goals ─────────────────────────────────────────────────────
+  const goalItem = (who) => items((i) => i.section === 'training-goal' && i.kind === 'goal' && i.owner === who)[0];
+  function goalFor(who) {
+    const g = goalItem(who);
+    if (!g) return { km: MILE.bc.km, gain: MILE.bc.gain, label: MILE.bc.label, due: null, set: false };
+    return { km: Number((g.data || {}).km) || MILE.bc.km, gain: Number((g.data || {}).gain) || MILE.bc.gain,
+      label: g.title || 'My goal', due: g.due || null, set: true, item: g };
+  }
+  // Distance and climb come from the cardio work: anything measured as a whole session
+  // (incline treadmill, Stairmaster, hiking, pack hikes). A session logged without
+  // ticking an exercise falls back to the totals typed on it.
+  function cardioOf(l) {
+    const ex = (l.data || {}).ex || [], s = ex.filter((e) => e.metric === 'session');
+    if (s.length) return { km: s.reduce((a, e) => a + (Number(e.km) || 0), 0), gain: s.reduce((a, e) => a + (Number(e.gain) || 0), 0) };
+    return { km: Number((l.data || {}).km) || 0, gain: Number((l.data || {}).gain) || 0 };
+  }
+  function trailOf(who) {
+    const ls = logsAll().filter((l) => l.owner === who && l.due).sort((a, b) => a.due.localeCompare(b.due));
+    let km = 0, gain = 0; const out = [];
+    ls.forEach((l) => { const c = cardioOf(l); if (!c.km && !c.gain) return;
+      km += c.km; gain += c.gain; out.push({ d: l.due, km: Math.round(km * 10) / 10, gain: Math.round(gain) }); });
+    return out;
+  }
+  const totalOf = (who) => { const t = trailOf(who); return t.length ? t[t.length - 1] : { km: 0, gain: 0, d: null }; };
+  const pcOf = (v, t) => (t > 0 ? Math.max(0, Math.min(100, 100 * v / t)) : 0);
+  function programStart() {
+    const c = [].concat(phasesAll().map((p) => p.due), logsAll().map((l) => l.due)).filter(Boolean).sort();
+    return c.length ? parseD(c[0]) : addD(todayUTC(), -30);
+  }
+
+  function editGoal(who) {
+    const g = goalFor(who), it = g.item;
+    const quick = [['Everest Base Camp', MILE.bc], ['The whole trek', MILE.trek], ['Halfway to Base Camp', { km: Math.round(MILE.bc.km / 2 * 10) / 10, gain: Math.round(MILE.bc.gain / 2) }]];
+    modal(`<form class="form"><h3>${esc(who)}'s goal</h3>
+      <p class="muted tiny">How far, and how much climbing, you want in the bank before we fly. Left alone it is Everest Base Camp: ${MILE.bc.km} km and ${fmtNum(MILE.bc.gain)} m.</p>
+      <label>Call it<input name="title" value="${esc(g.label)}" placeholder="Everest Base Camp"></label>
+      <div class="row2"><label>Distance (km)<input name="km" type="number" min="0" step="0.1" required value="${esc(g.km)}"></label>
+        <label>Climb (m)<input name="gain" type="number" min="0" required value="${esc(g.gain)}"></label></div>
+      <label>By when (optional)<input type="date" name="due" value="${esc(g.due || '')}"></label>
+      <div class="quick">${quick.map(([t, m], i) => `<button type="button" class="btn ghost sm" data-q="${i}">${esc(t)}</button>`).join('')}</div>
+      <div class="actions">${it ? '<button type="button" class="btn danger ghost" data-del>Back to Base Camp</button>' : ''}<span class="grow"></span>
+        <button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save goal</button></div></form>`,
+    (card, close) => {
+      const f = $('form', card);
+      $$('[data-q]', f).forEach((b) => (b.onclick = () => { const [t, m] = quick[Number(b.dataset.q)];
+        f.elements.title.value = t; f.elements.km.value = m.km; f.elements.gain.value = m.gain; }));
+      const del = $('[data-del]', f); if (del) del.onclick = () => { close(); deleteItem(it.id); };
+      f.onsubmit = (e) => {
+        e.preventDefault(); const E = f.elements;
+        const n = it ? Object.assign({}, it) : { section: 'training-goal', kind: 'goal', owner: who };
+        n.title = E.title.value.trim() || 'My goal'; n.due = E.due.value || null;
+        n.data = Object.assign({}, n.data, { km: Number(E.km.value) || 0, gain: Number(E.gain.value) || 0 });
+        close(); saveItem(n).then(() => toast('Goal saved.', 'ok'));
+      };
+    });
+  }
+
+  // ── the trail: a hiking profile of distance against climb ──────────────
+  // One line per person, built from the cardio sessions, drawn in the same space
+  // as the real trek so you can see how far up the route you have walked.
+  const VIEW = { fit: 'bc' };
+  const FITS = [['bc', 'Base Camp'], ['trek', 'Whole trek'], ['everest', '+ Everest']];
+  const niceAxis = (v, n) => { const raw = Math.max(v, 1e-6) / n, e = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / e;
+    return (m <= 1 ? 1 : m <= 1.25 ? 1.25 : m <= 1.5 ? 1.5 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 3 ? 3 : m <= 4 ? 4 : m <= 5 ? 5 : m <= 6 ? 6 : m <= 8 ? 8 : 10) * e * n; };
+  const CW = 920, CH = 430, PAD = { l: 66, r: 28, t: 22, b: 46 };
+
+  function trailChart() {
+    const trails = PEOPLE.map((p) => ({ who: p, c: COLORS[p], pts: trailOf(p), goal: goalFor(p) }));
+    const cap = VIEW.fit === 'everest' ? MILE.summit : VIEW.fit === 'trek' ? MILE.trek : MILE.bc;
+    let xM = cap.km, yM = cap.gain;
+    trails.forEach((t) => { const l = t.pts[t.pts.length - 1];
+      if (l) { xM = Math.max(xM, l.km); yM = Math.max(yM, l.gain); }
+      xM = Math.max(xM, t.goal.km); yM = Math.max(yM, t.goal.gain); });
+    const NX = 6, NY = 4;
+    xM = niceAxis(xM * 1.04, NX); yM = niceAxis(yM * 1.06, NY);
+    const x0 = PAD.l, x1 = CW - PAD.r, y0 = CH - PAD.b, y1 = PAD.t;
+    const X = (km) => x0 + (x1 - x0) * Math.min(km, xM) / xM;
+    const Y = (g) => y0 - (y0 - y1) * Math.min(g, yM) / yM;
+    const n1 = (v) => Number(v).toFixed(1);
+    const anchor = (x) => (x > x1 - 74 ? 'end' : x < x0 + 46 ? 'start' : 'middle');
+    const pt = (x, y, r, fill, title, sub, extra) =>
+      `<circle class="pt" cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${fill}" ${extra || ''} tabindex="0" data-pt data-t="${esc(title)}" data-s="${esc(sub)}"></circle>`;
+    const o = [];
+
+    // ── grid and axes ──
+    for (let i = 0; i <= NX; i++) { const x = X(xM * i / NX);
+      o.push(`<line class="gl" x1="${n1(x)}" y1="${y1}" x2="${n1(x)}" y2="${y0}"></line>`);
+      o.push(`<text class="ax" x="${n1(x)}" y="${y0 + 17}" text-anchor="middle">${Math.round(xM * i / NX)}</text>`); }
+    for (let j = 0; j <= NY; j++) { const y = Y(yM * j / NY);
+      o.push(`<line class="gl" x1="${x0}" y1="${n1(y)}" x2="${x1}" y2="${n1(y)}"></line>`);
+      o.push(`<text class="ax" x="${x0 - 10}" y="${n1(y + 3.5)}" text-anchor="end">${fmtNum(Math.round(yM * j / NY))}</text>`); }
+    o.push(`<text class="axt" x="${(x0 + x1) / 2}" y="${CH - 10}" text-anchor="middle">Distance (km)</text>`);
+    o.push(`<text class="axt" transform="translate(17 ${(y0 + y1) / 2}) rotate(-90)" text-anchor="middle">Elevation gain (m)</text>`);
+
+    // ── the real trek, as a filled profile ──
+    const rpts = VIEW.fit === 'bc' ? ROUTE.slice(0, ROUTE.indexOf(R_BC) + 1) : ROUTE;
+    const rd = rpts.map((p) => n1(X(p.km)) + ',' + n1(Y(p.gain))).join(' ');
+    o.push(`<polygon class="rfill" points="${n1(X(0))},${y0} ${rd} ${n1(X(rpts[rpts.length - 1].km))},${y0}"></polygon>`);
+    o.push(`<polyline class="rline" points="${rd}"></polyline>`);
+    let lastX = -999;
+    rpts.forEach((p) => {
+      const x = X(p.km), y = Y(p.gain), big = p.bc || p.end;
+      o.push(pt(x, y, big ? 5 : 3, big ? '#f2c46d' : 'rgba(242,196,109,.6)', p.label,
+        p.sub + ' · ' + p.km + ' km · ' + fmtNum(p.gain) + ' m climb'));
+      if (big || x - lastX > 78) { lastX = x;
+        o.push(`<text class="rl${big ? ' big' : ''}" x="${n1(x)}" y="${n1(y - 12)}" text-anchor="${anchor(x)}">${esc(p.label)}</text>`); }
+    });
+    if (VIEW.fit === 'everest') {
+      const sx = X(MILE.summit.km), sy = Y(MILE.summit.gain);
+      o.push(`<path class="summit" d="M ${n1(sx)} ${n1(sy - 8)} L ${n1(sx + 7)} ${n1(sy + 5)} L ${n1(sx - 7)} ${n1(sy + 5)} Z"></path>`);
+      o.push(pt(sx, sy, 7, 'transparent', MILE.summit.label, MILE.summit.sub + ' · ' + MILE.summit.km + ' km · ' + fmtNum(MILE.summit.gain) + ' m climb'));
+      o.push(`<text class="rl big" x="${n1(sx)}" y="${n1(sy - 14)}" text-anchor="${anchor(sx)}">Everest 8,849 m</text>`);
+    }
+
+    // ── each person's goal, then their trail on top ──
+    trails.forEach((t) => {
+      const gx = X(t.goal.km), gy = Y(t.goal.gain);
+      o.push(`<circle class="goalr" cx="${n1(gx)}" cy="${n1(gy)}" r="7.5" stroke="${t.c}"></circle>`);
+      o.push(pt(gx, gy, 2.5, t.c, t.who + '’s goal: ' + t.goal.label,
+        t.goal.km + ' km · ' + fmtNum(t.goal.gain) + ' m climb' + (t.goal.due ? ' · by ' + fmtD(parseD(t.goal.due)) : '')));
+    });
+    trails.forEach((t) => {
+      if (!t.pts.length) return;
+      const d = [[X(0), Y(0)]].concat(t.pts.map((p) => [X(p.km), Y(p.gain)]));
+      const h = d[d.length - 1], last = t.pts[t.pts.length - 1];
+      o.push(`<line class="togo" x1="${n1(h[0])}" y1="${n1(h[1])}" x2="${n1(X(t.goal.km))}" y2="${n1(Y(t.goal.gain))}" stroke="${t.c}"></line>`);
+      o.push(`<polyline class="uline" points="${d.map((a) => n1(a[0]) + ',' + n1(a[1])).join(' ')}" stroke="${t.c}"></polyline>`);
+      t.pts.forEach((p, i) => { if (i === t.pts.length - 1) return;
+        o.push(pt(X(p.km), Y(p.gain), 2.8, t.c, t.who + ' · ' + fmtD(parseD(p.d)),
+          n1(p.km) + ' km · ' + fmtNum(p.gain) + ' m climb so far', 'opacity=".7"')); });
+      const pc = Math.round((pcOf(last.km, t.goal.km) + pcOf(last.gain, t.goal.gain)) / 2);
+      o.push(pt(h[0], h[1], 5.5, t.c, t.who + ' · today',
+        n1(last.km) + ' km · ' + fmtNum(last.gain) + ' m climb · ' + pc + '% of the goal'));
+      o.push(`<text class="ul" x="${n1(h[0] + 10)}" y="${n1(h[1] - 8)}" fill="${t.c}" text-anchor="${h[0] > x1 - 74 ? 'end' : 'start'}">${esc(t.who)}</text>`);
+    });
+    if (!trails.some((t) => t.pts.length)) {
+      o.push(`<text class="empty" x="${(x0 + x1) / 2}" y="${(y0 + y1) / 2}" text-anchor="middle">Log a hike or a treadmill session and your line starts here.</text>`);
+    }
+
+    return `<svg viewBox="0 0 ${CW} ${CH}" preserveAspectRatio="xMidYMid meet" role="img"
+      aria-label="Distance against elevation gain for each of us, with the Everest Base Camp route for comparison">
+      <defs><linearGradient id="rtg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f2c46d" stop-opacity=".2"></stop>
+        <stop offset="1" stop-color="#f2c46d" stop-opacity="0"></stop></linearGradient></defs>${o.join('')}</svg>`;
+  }
+
+  function trailBlock() {
+    const day = Math.round((todayUTC() - programStart()) / 864e5);
+    return `<section class="card trail">
+      <header class="ch"><h4>The trail so far</h4><span class="muted tiny">Day ${day}</span><span class="grow"></span>
+        <span class="seg">${FITS.map(([k, t]) => `<button type="button" class="${VIEW.fit === k ? 'on' : ''}" data-fit="${k}">${esc(t)}</button>`).join('')}</span></header>
+      <p class="muted tiny tw-h">Every cardio session adds to your line: distance along the bottom, metres climbed up the side. The gold profile is the real trek, one point for every overnight stop. The ring is your goal and the dotted line is what is left to it.</p>
+      <div class="tw"><div class="chart">${trailChart()}</div><div class="tt" data-tt></div></div>
+      <div class="tlegend">${PEOPLE.map((p) => { const t = totalOf(p);
+        return `<span style="--c:${COLORS[p]}"><i></i>${esc(p)} <em>${t.km.toFixed(0)} km · ${fmtNum(t.gain)} m</em></span>`; }).join('')}
+        <span class="rt"><i></i>EBC route</span><span class="gl"><i></i>Goal</span></div>
+    </section>`;
+  }
+
+  function bindTrail(tw) {
+    const tt = $('[data-tt]', tw);
+    $$('[data-pt]', tw).forEach((el) => {
+      const show = () => {
+        const a = el.getBoundingClientRect(), b = tw.getBoundingClientRect();
+        const x = a.left - b.left + a.width / 2, y = a.top - b.top + a.height / 2;
+        tt.innerHTML = `<b>${esc(el.dataset.t)}</b><em>${esc(el.dataset.s || '')}</em>`;
+        tt.classList.toggle('flip', x > b.width - 190);
+        tt.style.left = x + 'px'; tt.style.top = y + 'px'; tt.classList.add('on');
+      };
+      el.onmouseenter = el.onfocus = show;
+      el.onmouseleave = el.onblur = () => tt.classList.remove('on');
+    });
+  }
+
   // ── tab 1: the log ─────────────────────────────────────────────────────
   function trainLog() {
     const logs = logsAll(), wk = addD(todayUTC(), -6), p = phNow();
@@ -630,10 +828,24 @@
           : `<span class="chip dim"><i></i><b>No phase covers today</b><em><a href="#/training/program">Set one up</a></em></span>`}
         <span class="grow"></span><button class="btn" data-log-new>+ Log a session</button>
       </div>
-      <div class="grid3">${PEOPLE.map((who) => { const a = stat(who), w = stat(who, wk);
-        return `<div class="card stat" style="--c:${COLORS[who]}"><div class="role-h">${avatar(who)}<b>${who}</b></div>
+      <div class="grid3">${PEOPLE.map((who) => {
+        const a = stat(who), w = stat(who, wk), t = totalOf(who), gl = goalFor(who);
+        const dp = pcOf(t.km, gl.km), ep = pcOf(t.gain, gl.gain), all = Math.round((dp + ep) / 2);
+        const bcm = gl.km > 0 && MILE.bc.km <= gl.km ? Math.min(100, 100 * MILE.bc.km / gl.km) : null;
+        return `<div class="card stat" style="--c:${COLORS[who]}">
+          <div class="role-h">${avatar(who)}<b>${who}</b><span class="grow"></span><button class="icon" data-goal="${esc(who)}" title="Set ${esc(who)}'s goal">✎</button></div>
           <div class="sg"><div><small>This week</small><b>${Math.round(w.min / 60 * 10) / 10} h</b><em>${w.n} session${w.n === 1 ? '' : 's'}</em></div>
-          <div><small>All time</small><b>${Math.round(a.min / 60)} h</b><em>${a.km.toFixed(0)} km · ${fmtNum(a.gain)} m climb</em></div></div></div>`; }).join('')}</div>
+          <div><small>All time</small><b>${Math.round(a.min / 60)} h</b><em>${a.km.toFixed(0)} km · ${fmtNum(a.gain)} m climb</em></div></div>
+          <div class="goal" data-goal="${esc(who)}">
+            <div class="goal-h"><small>Goal</small><b>${esc(gl.label)}</b><span class="pc">${all}%</span></div>
+            <div class="gbar" title="Distance ${Math.round(dp)}% · climb ${Math.round(ep)}%">
+              <i class="gb-d" style="width:${dp.toFixed(1)}%"></i><i class="gb-e" style="width:${ep.toFixed(1)}%"></i>
+              ${bcm != null && bcm < 99.5 ? `<u style="left:${bcm.toFixed(1)}%" title="Everest Base Camp"></u>` : ''}
+            </div>
+            <div class="goal-f"><span>${t.km.toFixed(1)} / ${gl.km} km</span><span>${fmtNum(t.gain)} / ${fmtNum(gl.gain)} m climb</span></div>
+            ${gl.due ? `<div class="goal-by">by ${fmtD(parseD(gl.due))}</div>` : ''}
+          </div></div>`; }).join('')}</div>
+      ${trailBlock()}
       <div class="card"><table class="tbl logtbl"><thead><tr><th>Date</th><th>Who</th><th>Session</th><th class="r">Time</th><th class="r">km</th><th class="r">Climb</th><th class="r">Pack</th><th></th></tr></thead>
         <tbody>${logs.slice(0, 60).map(row).join('') || '<tr><td colspan="8" class="muted">No sessions yet. Log the first one.</td></tr>'}</tbody></table></div>`;
   }
@@ -918,6 +1130,17 @@
 
   function bindTraining(root) {
     $$('[data-copy]', root).forEach((b) => (b.onclick = () => editCopy(b.dataset.copy)));
+    $$('button[data-goal]', root).forEach((b) => (b.onclick = () => editGoal(b.dataset.goal)));
+    $$('div.goal[data-goal]', root).forEach((d) => (d.onclick = (e) => { if (!e.target.closest('button')) editGoal(d.dataset.goal); }));
+    const tw = $('.trail .tw', root);
+    if (tw) {
+      bindTrail(tw);
+      $$('[data-fit]', root).forEach((b) => (b.onclick = () => {
+        VIEW.fit = b.dataset.fit;
+        $$('[data-fit]', root).forEach((x) => x.classList.toggle('on', x === b));
+        $('.chart', tw).innerHTML = trailChart(); bindTrail(tw);
+      }));
+    }
     $$('[data-log-new]', root).forEach((b) => (b.onclick = () => logSession({})));
     $$('[data-log-edit]', root).forEach((b) => (b.onclick = () => { const l = findItem(b); if (l) logSession(Object.assign({}, l)); }));
     $$('[data-ex-new]', root).forEach((b) => (b.onclick = () => editExercise({ data: { group: b.dataset.exNew || 'strength', metric: b.dataset.exNew === 'hike' ? 'session' : 'reps', sets: 3 } })));
