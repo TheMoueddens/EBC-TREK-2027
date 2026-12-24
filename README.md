@@ -59,7 +59,7 @@ check a session token issued after the shared password.
   paragraphs are better changed in the app itself; `js/guides.js` only holds their defaults.
 - **Try it locally without touching real data:** run `python -m http.server 8765` in this folder
   and open http://127.0.0.1:8765/?demo (password `demo`; data stays in your browser).
-- **Publish:** commit and push to `main`. Vercel redeploys the live site in about a minute.
+- **Publish:** commit and push to `main`. Vercel (connected to this repo) redeploys the live site in about a minute; check the green tick next to the commit on GitHub.
 - After changing a JS or CSS file, bump its `?v=` number in `index.html` so browsers fetch the new copy.
 
 Never commit the family password. It is only set in the database (change it from the site's Settings page).
