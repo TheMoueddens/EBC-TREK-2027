@@ -17,6 +17,37 @@ A static site with no build step: plain HTML, CSS and JavaScript.
 | `js/seed.js` | Starter lists loaded into the database on the very first sign-in only |
 | `js/app.js` | The app: sign-in, sync, routing, editable lists, itinerary pages |
 | `supabase/ebc-setup.sql` | Database tables and functions (already applied to the live database) |
+| `supabase/ebc-training-upgrade.sql` | One-off migration that loads the training regimen, phases and milestones into the live database |
+| `supabase/ebc-training-links.sql` | One-off migration that attaches the form-video links to the exercises |
+
+## The Training page
+
+Three tabs, all of them editable in the browser:
+
+- **Log** — the current phase, each person's weekly and all-time totals, and the session log.
+  Logging a session shows the whole regimen as a checklist; tick what you did, fill in the
+  sets, reps and minutes, and the session totals add themselves up.
+- **Program** — a timeline. Every item in the phases list is drawn as a bar, every milestone
+  as a pin, with a marker for today. Both are added and edited from the same page.
+- **Regimen** — the master exercise library in three cards: Hiking, Strength, and Mobility,
+  which is one card split into *dynamic · before* and *static · after*. Strength work is
+  prescribed as light weight at 20–100 reps. Most exercises carry a form video.
+
+Every paragraph the app writes on this page is editable: hover one and click the pencil.
+The starting text lives in `g.trainingCopy` in `js/guides.js`; an edit is stored as one row
+in section `training-copy` and can be reset back to the original from the same dialog.
+Those paragraphs take light markdown — a blank line starts a paragraph, `## ` is a heading,
+`- ` a bullet, `**bold**` is bold, and bare URLs become links.
+
+Data shapes, all in the `ebc_items` table:
+
+| Section | Kind | Key fields |
+|---|---|---|
+| `training-regimen` | `exercise` | `data.group`, `data.metric` (`reps` \| `hold` \| `session`), `data.sets/lo/hi`, `data.startWk/endWk/unit`, `data.load`, `data.perSide` |
+| `training` | `phase` | `due` = start, `data.end`, `data.cardio/hike/strength/pack`, `data.color` |
+| `training` | `milestone` | `due`, `done` |
+| `training-log` | `log` | `data.minutes/km/gain/pack`, `data.ex[]` (one entry per exercise ticked) |
+| `training-copy` | `text` | `data.slot` names the paragraph; `body` is the replacement text |
 
 Family data (tasks, lists, notes, messages, photos) lives in Supabase tables named `ebc_*`.
 The browser never reads those tables directly; it calls the `ebc_*` database functions, which
@@ -24,7 +55,8 @@ check a session token issued after the shared password.
 
 ## Making changes
 
-- **Guide text or itinerary content:** edit `js/content.js` or `js/guides.js`.
+- **Guide text or itinerary content:** edit `js/content.js` or `js/guides.js`. Training-page
+  paragraphs are better changed in the app itself; `js/guides.js` only holds their defaults.
 - **Try it locally without touching real data:** run `python -m http.server 8765` in this folder
   and open http://127.0.0.1:8765/?demo (password `demo`; data stays in your browser).
 - **Publish:** commit and push to `main`. Vercel redeploys the live site in about a minute.

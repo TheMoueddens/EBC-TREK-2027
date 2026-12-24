@@ -94,22 +94,34 @@
       </ul></div>
     </div>`;
 
-  g.training = (t) => `
-    <p class="lead">What you're training for: <strong>twelve days in a row of 3–8 hours on your feet</strong>, on rocky trail, carrying a daypack, with less oxygen each day. It's slow. Time on your feet beats speed, and back-to-back days beat one heroic effort.</p>
-    <div class="grid3">
-      <div class="panel"><h4>Engine</h4><p>Long, easy cardio at a pace where you can hold a conversation. Incline treadmill, StairMaster, long walks. This is most of the work.</p></div>
-      <div class="panel"><h4>Legs &amp; knees</h4><p>Step-ups, lunges, squats, calf raises, plus slow <strong>downhill</strong> reps. The descent from Kala Patthar to Pheriche is where knees fail.</p></div>
-      <div class="panel"><h4>Pack &amp; boots</h4><p>Train in the actual boots, with a 15–20 lb pack, on back-to-back days. Blisters found in Florida are blisters that never happen in Nepal.</p></div>
-    </div>
-    <h3>Getting vertical in Central Florida</h3>
-    <ul class="ticks">
-      <li><strong>Parking garages:</strong> the best hill training in Florida. Walk up and down 6–8 levels repeatedly with your pack on.</li>
-      <li><strong>Stadium stairs:</strong> UCF's stadium, when it's open to the public.</li>
-      <li><strong>Sugarloaf Mountain, Clermont:</strong> the highest point on the Florida peninsula (~95 m). Its roads give real, sustained hills about 40 minutes from Orlando.</li>
-      <li><strong>Incline treadmill and StairMaster</strong>, 30–60 minutes with the pack, without holding the rails.</li>
-      <li><strong>A test-trek weekend</strong> in March or April: the Smoky Mountains or North Georgia, with two 15–20 km days of real climbing back to back. It's the best rehearsal you can get.</li>
-    </ul>
-    <p class="muted">You can't train for altitude in Florida. Accept that and respect the acclimatization days. Fitness doesn't predict who gets altitude sickness.</p>`;
+  /* Training page copy. Every one of these is editable in the app; what's here is
+     only the starting text, used until somebody overrides it. Light markdown:
+     a blank line starts a paragraph, `## ` a heading, `- ` a bullet, **bold** bold. */
+  g.trainingCopy = {
+    'regimen.lede': 'Everything on this page turns into a checklist when you log a session. Keep the **strength** weights light and chase the rep count instead — somewhere between **20 and 100 reps** a set. If you can\'t reach 20 clean reps, the weight is too heavy.',
+    'group.hike': 'The engine. Time on your feet beats speed, and back-to-back days beat one heroic effort.',
+    'group.strength': 'Light weight, very high reps. We are training muscular endurance for twelve days of walking, not a one-rep max.',
+    'group.mobility': 'Five to eight minutes at each end of a session. This is what keeps the hips moving and stops the next day hurting — it is not optional padding.',
+    'sub.dynamic': 'Before you start, to open the hips up while they are cold. Keep it moving; don\'t hold.',
+    'sub.static': 'Straight after you finish, while you are still warm. Hold and breathe, never bounce.',
+    'training.notes': `What you're training for: **twelve days in a row of 3–8 hours on your feet**, on rocky trail, carrying a daypack, with less oxygen each day. It's slow. Time on your feet beats speed, and back-to-back days beat one heroic effort.
+
+## Why such high reps
+
+Nothing on this trek asks you to lift something heavy once. It asks your legs to do the same small movement **tens of thousands of times**. So we train muscular endurance: light weight, 20–100 reps. Pick a load you could keep going with, and let the rep count be the hard part.
+
+Long, easy cardio does most of the rest, at a pace where you can hold a conversation — most people go too hard at it. And train in the actual boots, with a 15–20 lb pack, on back-to-back days: blisters found in Florida are blisters that never happen in Nepal.
+
+## Getting vertical in Central Florida
+
+- **Parking garages:** the best hill training in Florida. Walk up and down 6–8 levels repeatedly with your pack on.
+- **Stadium stairs:** UCF's stadium, when it's open to the public.
+- **Sugarloaf Mountain, Clermont:** the highest point on the Florida peninsula (~95 m). Its roads give real, sustained hills about 40 minutes from Orlando.
+- **Incline treadmill and Stairmaster**, 30–60 minutes with the pack, without holding the rails.
+- **A test-trek weekend** in March or April: the Smoky Mountains or North Georgia, with two 15–20 km days of real climbing back to back. It's the best rehearsal you can get.
+
+You can't train for altitude in Florida. Accept that and respect the acclimatization days — fitness doesn't predict who gets altitude sickness.`,
+  };
 
   g.packing = (t) => `
     <p class="lead">Two bags: a <strong>duffel</strong> the porters carry (NHT lends it) and a <strong>daypack</strong> you carry. Your suitcase stays at the Kathmandu hotel. Lukla flights usually allow about <strong>15 kg per person including hand luggage</strong>. Confirm with NHT.</p>

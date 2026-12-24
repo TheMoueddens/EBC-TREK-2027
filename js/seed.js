@@ -4,6 +4,13 @@
   const pk = (title, weight, body) => ({ kind: 'pack', title, body: body || null, data: weight ? { weight } : {} });
   const task = (title, owner, due, body, tag) => ({ kind: 'task', title, owner, due, body: body || null, status: 'todo', data: tag ? { tag } : {} });
   const bud = (title, pp, body, extra) => ({ kind: 'budget', title, body: body || null, data: Object.assign({ pp }, extra || {}) });
+  // training: the master regimen, its phases and its milestones
+  const ex = (group, title, data, body, url) => ({ section: 'training-regimen', kind: 'exercise', title, body: body || null, url: url || null, data: Object.assign({ group }, data) });
+  const reps = (sets, lo, hi, load, perSide) => ({ metric: 'reps', sets, lo, hi: hi || null, load: load || null, perSide: !!perSide });
+  const hold = (sets, lo, hi, perSide) => ({ metric: 'hold', sets, lo, hi: hi || null, perSide: !!perSide });
+  const sess = (startWk, endWk, unit, load) => ({ metric: 'session', startWk: startWk || null, endWk: endWk || null, unit: unit || 'min', load: load || null });
+  const phase = (title, start, end, body, t) => ({ section: 'training', kind: 'phase', title, due: start, body, sort: Date.parse(start) / 864e5, data: Object.assign({ end }, t) });
+  const mile = (title, due, body) => ({ section: 'training', kind: 'milestone', title, due, body: body || null, sort: Date.parse(due) / 864e5, data: {} });
 
   const lists = [
     { section: 'tasks', title: 'Bookings & admin', owner: 'Larbi', kind: 'task', sort: 1, items: [
@@ -18,7 +25,7 @@
       task('Cash: clean US dollar bills (visa + rupees for the trail)', 'Larbi', '2027-05-01'),
     ] },
     { section: 'tasks', title: 'Training program', owner: 'Adam', kind: 'task', sort: 2, items: [
-      task('Draft the five-phase training plan for all three of us', 'Adam', '2027-01-05', 'Starting point is on the Training page. Make it ours.'),
+      task('Tune the five phases and the exercise list for all three of us', 'Adam', '2027-01-05', 'The starting point is on the Training page: Program for the phases, Regimen for the exercises.'),
       task('Find Orlando spots for stairs and hills (garages, stadium, Sugarloaf Mountain)', 'Adam', '2027-01-10', null, 'research'),
       task('Plan a test-trek weekend in March or April (Smokies or North Georgia)', 'Adam', '2027-02-01', 'Two back-to-back 15–20 km days of real climbing.', 'research'),
       task('Get everyone logging sessions in the Training log', 'Adam', '2027-01-15'),
@@ -57,17 +64,6 @@
       bud('Kathmandu lunches, dinners and sightseeing', 150, 'Hotel breakfast is included', { status: 'estimate' }),
       bud('Helicopter reserve if the Lukla flight is cancelled', 375, 'Only if needed. Keep the cash unspent', { status: 'estimate', reserve: true }),
     ] },
-
-    { section: 'training', title: 'Phase 1 · Base (Dec – mid Jan)', owner: 'Adam', kind: 'check', sort: 1, items: [
-      ck('Walk 45–60 min, 4× a week, treadmill at 8–10% incline'), ck('Strength 2× a week: squats, lunges, step-ups, calf raises, planks'), ck('One weekend walk of 5–8 km, no pack') ] },
-    { section: 'training', title: 'Phase 2 · Build (mid Jan – Feb)', owner: 'Adam', kind: 'check', sort: 2, items: [
-      ck('Stairs 2× a week, 25–35 min continuous'), ck('Weekend hike of 10–14 km with a 10 lb pack'), ck('Boots arrive: start logging miles in them') ] },
-    { section: 'training', title: 'Phase 3 · Load (Mar – early Apr)', owner: 'Adam', kind: 'check', sort: 3, items: [
-      ck('Weekend hike of 15–20 km with 15–20 lb'), ck('StairMaster up to 45 min'), ck('Back-to-back Saturday + Sunday walks') ] },
-    { section: 'training', title: 'Phase 4 · Peak (Apr)', owner: 'Adam', kind: 'check', sort: 4, items: [
-      ck('Two days in a row of 18–22 km with 20 lb, twice this month'), ck('Test-trek weekend in the mountains'), ck('Boots fully broken in') ] },
-    { section: 'training', title: 'Phase 5 · Taper (first week of May)', owner: 'Adam', kind: 'check', sort: 5, items: [
-      ck('Easy walking only. Nothing heavy, nothing new'), ck('Pack early, before graduation weekend') ] },
 
     { section: 'packing', title: 'Clothing', owner: 'Norah', kind: 'pack', sort: 1, items: [
       pk('Merino base-layer tops ×2–3', 600), pk('Merino base-layer bottoms ×2', 350), pk('Trekking shirts ×2 (quick-dry)', 300),
@@ -113,6 +109,52 @@
 
   const items = [
     { section: 'board', kind: 'message', title: null, body: 'Welcome to our EBC planning hub! Adam: training. Norah: clothing and medication. I\'ll handle flights, NHT and bookings. Post questions here, and add links and photos anywhere.', data: { pinned: true } },
+
+    // ── the master training regimen ──────────────────────────────────────
+    ex('hike', 'Incline treadmill or Stairmaster', sess(60, 120, 'min', '8–12% incline, hands off the rails'), 'The steadiest way to get vertical in Florida. Conversation pace: if you can\'t talk, slow down.'),
+    ex('hike', 'Outdoor hiking', sess(2, 6, 'h', 'Real ground, in the boots'), 'Time on your feet is the whole point. Parking garages, Sugarloaf Mountain, anywhere with a slope.'),
+    ex('hike', 'Consecutive-day outdoor hiking', sess(null, null, 'h', 'Two days back to back, every other weekend'), 'Walking tired is the skill the trek actually asks for. From Phase 3 on, this is the most useful session of the week.'),
+
+    ex('strength', 'Weighted backpack treadmill / Stairmaster', sess(20, 45, 'min', '10 lb → 20 lb in the pack'), 'Same machine, now with the pack you\'ll carry. Add weight before you add speed.'),
+    ex('strength', 'Weighted backpack outdoor hiking', sess(1, 4, 'h', '10 lb → 20 lb in the pack'), 'The closest thing to a trek day. Use the actual daypack and the actual boots.'),
+    ex('strength', 'Romanian deadlifts', reps(3, 20, 30, 'Light bar or dumbbells'), 'Hamstrings and glutes for the long climbs. Hinge at the hip, back flat, slow on the way down.', 'https://www.youtube.com/watch?v=hQgFixeXdZo'),
+    ex('strength', 'Bird dogs', reps(3, 20, 30, 'Bodyweight, slow and steady', true), 'Keeps the trunk quiet when the pack pulls you around.', 'https://www.youtube.com/watch?v=ZdAHe9_HeEw'),
+    ex('strength', 'Front plank', hold(3, 45, 90), 'Build the hold rather than the number of sets.'),
+    ex('strength', 'Side plank', hold(3, 30, 60, true), 'Hips for the sidehill traverses above Namche.', 'https://www.youtube.com/watch?v=0M-erHBl48U'),
+    ex('strength', 'Hip adductor machine', reps(3, 30, 50, 'The lightest plate you can still feel'), 'Stabilises the knee on rocky, uneven ground.', 'https://www.youtube.com/watch?v=SeB0Bvn9YnQ'),
+    ex('strength', 'Calf raises', reps(4, 50, 100, 'Bodyweight first; add the pack before dumbbells'), 'The highest-rep thing we do. Calves carry you up the steps to Namche and absorb every one on the way down.'),
+
+    ex('dynamic', '90/90 hip switches', reps(2, 10, 15, null, true), 'Floor, both knees bent, rotate side to side under control.', 'https://www.youtube.com/watch?v=HUZimFZJZWU'),
+    ex('dynamic', 'Controlled hip circles', reps(2, 10, null, null, true), 'Slow and deliberate, through the full range.', 'https://www.youtube.com/watch?v=zbH4XmSREoc'),
+    ex('dynamic', 'Lateral lunges', reps(2, 10, 12, null, true), 'Wakes up the adductors before they have to work.', 'https://www.youtube.com/watch?v=vwK7vZNQwUI'),
+    ex('dynamic', 'Open-book rotations', reps(2, 10, null, null, true), 'Side-lying, open the top arm and follow it with your eyes.', 'https://www.youtube.com/watch?v=rKk4lgcQ6dE'),
+
+    ex('static', 'Hip flexor stretch', hold(2, 45, 60, true), 'Undoes the desk and the climbing.', 'https://www.youtube.com/watch?v=8AI8EyUk-eM'),
+    ex('static', 'Pigeon pose', hold(2, 60, 90, true), 'Glutes and outer hip. Breathe, don\'t force it.', 'https://www.youtube.com/watch?v=zuYbjkuKLKY'),
+    ex('static', 'Calf stretches', hold(2, 45, 60, true), 'Straight knee first, then bent knee for the soleus.', 'https://www.youtube.com/watch?v=TXVLJ3WH8Zg'),
+    ex('static', 'Hamstring stretches', hold(2, 45, 60, true), 'Gentle. Long and loose beats short and heroic.', 'https://www.youtube.com/watch?v=yT4mIxlAklo'),
+
+    // ── phases: each one is a bar on the timeline ────────────────────────
+    phase('Phase 1 · Base', '2026-12-21', '2027-01-31', 'Build the habit and a clean aerobic base. No pack yet, no heroics. Get the boots and start putting miles in them.',
+      { cardio: '60 min/week', hike: '2 h/week', strength: '2 × /week', pack: 'No pack' }),
+    phase('Phase 2 · Build', '2027-02-01', '2027-02-28', 'Longer sessions, and the pack appears. Strength reps climb; the weight does not.',
+      { cardio: '80 min/week', hike: '3 h/week', strength: '2 × /week', pack: '10 lb' }),
+    phase('Phase 3 · Load', '2027-03-01', '2027-04-04', 'Back-to-back weekend days become the point. Full pack weight on at least one hike a week.',
+      { cardio: '100 min/week', hike: '4–5 h/week', strength: '3 × /week', pack: '15 lb' }),
+    phase('Phase 4 · Peak', '2027-04-05', '2027-05-02', 'The biggest weeks of the plan, including a real test-trek weekend in the mountains.',
+      { cardio: '120 min/week', hike: '6 h/week', strength: '2 × /week', pack: '20 lb' }),
+    phase('Phase 5 · Taper', '2027-05-03', '2027-05-09', 'Easy walking only. Nothing heavy, nothing new, nothing you have never done before. Sleep and pack.',
+      { cardio: '45 min/week, easy', hike: '2 h/week, easy', strength: 'Mobility only', pack: 'No pack' }),
+
+    // ── milestones: add, move or delete these freely ─────────────────────
+    mile('Boots bought and fitted', '2027-01-18', 'Half a size up, fitted late in the day with trek socks on.'),
+    mile('First hike with a 10 lb pack', '2027-02-13'),
+    mile('50 miles in the boots', '2027-03-13', 'The number that decides whether Nepal hurts.'),
+    mile('First 15 km day with 15 lb', '2027-03-20'),
+    mile('Test-trek weekend in the mountains', '2027-04-17', 'Smokies or North Georgia. Two 15–20 km days of real climbing, back to back.'),
+    mile('Back-to-back 20 km days with 20 lb', '2027-04-24'),
+    mile('Duffel and daypack packed', '2027-05-08'),
+    mile('Fly to Kathmandu', '2027-05-10'),
   ];
 
   window.EBC_SEED = { lists, items };

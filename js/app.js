@@ -203,23 +203,16 @@
       <div class="row2"><label>Outbound: leave → land<input name="out" value="${esc(it.data.out || '')}" placeholder="Mon May 10 21:40 → Wed May 12 11:05"></label>
       <label>Return: leave → land<input name="ret" value="${esc(it.data.ret || '')}" placeholder="Sat May 29 09:30 → Sat May 29 22:15"></label></div>
       <label>Total travel time<input name="duration" value="${esc(it.data.duration || '')}" placeholder="27h 25m"></label>` : '';
-    const log = k === 'log' ? `
-      <div class="row2"><label>Who<select name="owner">${PEOPLE.map((p) => `<option ${(it.owner || S.me) === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
-      <label>Date<input type="date" name="due" value="${esc(it.due || isoD(todayUTC()))}"></label></div>
-      <div class="row3"><label>Minutes<input name="minutes" type="number" min="0" value="${esc(it.data.minutes || '')}"></label>
-      <label>Distance (km)<input name="km" type="number" step="0.1" min="0" value="${esc(it.data.km || '')}"></label>
-      <label>Climb (m)<input name="gain" type="number" min="0" value="${esc(it.data.gain || '')}"></label></div>
-      <label>Pack weight (lb)<input name="pack" type="number" min="0" value="${esc(it.data.pack || '')}"></label>` : '';
     const html = `
       <form class="form">
         <h3>${esc(opts.heading || (isNew ? 'Add' : 'Edit'))}</h3>
-        <label>${k === 'log' ? 'What did you do?' : k === 'flight' ? 'Short label' : 'Title'}<input name="title" value="${esc(it.title || '')}" ${k === 'message' ? '' : 'required'} placeholder="${k === 'log' ? 'Garage stairs with pack' : ''}"></label>
-        ${flight}${log}
+        <label>${k === 'flight' ? 'Short label' : 'Title'}<input name="title" value="${esc(it.title || '')}" ${k === 'message' ? '' : 'required'}></label>
+        ${flight}
         <label>Notes<textarea name="body" rows="${k === 'card' ? 4 : 3}">${esc(it.body || '')}</textarea></label>
         <label>Link<input name="url" type="url" value="${esc(it.url || '')}" placeholder="https://"></label>
-        ${k !== 'log' && k !== 'budget' ? `<div class="imgfield"><label>Photo</label><div class="imgrow">${it.image_url ? `<img src="${esc(it.image_url)}" alt="">` : ''}<button type="button" class="btn ghost sm" data-up>Upload photo</button><input name="image_url" value="${esc(it.image_url || '')}" placeholder="…or paste an image URL"></div></div>` : ''}
+        ${k !== 'budget' ? `<div class="imgfield"><label>Photo</label><div class="imgrow">${it.image_url ? `<img src="${esc(it.image_url)}" alt="">` : ''}<button type="button" class="btn ghost sm" data-up>Upload photo</button><input name="image_url" value="${esc(it.image_url || '')}" placeholder="…or paste an image URL"></div></div>` : ''}
         <div class="row2">
-          ${k !== 'log' && k !== 'message' ? `<label>Owner<select name="owner">${ppl}</select></label>` : ''}
+          ${k !== 'message' ? `<label>Owner<select name="owner">${ppl}</select></label>` : ''}
           ${k === 'task' || k === 'check' ? `<label>Due<input type="date" name="due" value="${esc(it.due || '')}"></label>` : ''}
           ${k === 'pack' ? `<label>Weight (grams)<input name="weight" type="number" min="0" value="${esc(it.data.weight || '')}"></label>` : ''}
           ${k === 'budget' ? `<label>Per person ($)<input name="pp" type="number" value="${esc(it.data.pp || 0)}"></label>` : ''}
@@ -246,7 +239,6 @@
         if (E.research) it.data.tag = E.research.checked ? 'research' : null;
         ['airline', 'from', 'stops', 'out', 'ret', 'duration'].forEach((n) => { if (E[n]) it.data[n] = v(n); });
         if (E.price) it.data.price = Number(v('price')) || null;
-        ['minutes', 'km', 'gain', 'pack'].forEach((n) => { if (E[n]) it.data[n] = Number(v(n)) || 0; });
         close(); saveItem(it).then(() => toast(isNew ? 'Added.' : 'Saved.', 'ok'));
       };
     });
@@ -522,19 +514,419 @@
       <section class="card">${pinboard('budget', 'Receipts, quotes & notes')}</section>`;
   };
 
-  pages.training = () => {
-    const logs = items((i) => i.section === 'training-log' && i.kind === 'log').sort((a, b) => String(b.due || '').localeCompare(String(a.due || '')));
-    const wk = addD(todayUTC(), -6);
-    const stat = (p, since) => logs.filter((l) => l.owner === p && (!since || parseD(l.due) >= since)).reduce((s, l) => ({ n: s.n + 1, min: s.min + (l.data.minutes || 0), km: s.km + (l.data.km || 0), gain: s.gain + (l.data.gain || 0) }), { n: 0, min: 0, km: 0, gain: 0 });
-    return pageHead('training', 'Five months from flat ground to 5,545 m. Adam builds the program; all three of us log sessions.', 'Adam') + GUIDE.training(trip()) + `
-      <div class="pinhead"><h3>Training log</h3><button class="btn sm" data-new-log>+ Log a session</button></div>
-      <div class="grid3">${PEOPLE.map((p) => { const a = stat(p), w = stat(p, wk); return `<div class="card stat" style="--c:${COLORS[p]}"><div class="role-h">${avatar(p)}<b>${p}</b></div>
-        <div class="sg"><div><small>This week</small><b>${Math.round(w.min / 60 * 10) / 10} h</b><em>${w.n} sessions</em></div><div><small>All time</small><b>${Math.round(a.min / 60)} h</b><em>${a.km.toFixed(0)} km · ${fmtNum(a.gain)} m climb</em></div></div></div>`; }).join('')}</div>
-      <div class="card"><table class="tbl"><thead><tr><th>Date</th><th>Who</th><th>Session</th><th class="r">Time</th><th class="r">km</th><th class="r">Climb</th><th class="r">Pack</th><th></th></tr></thead><tbody>
-        ${logs.slice(0, 40).map((l) => `<tr data-id="${l.id}"><td>${l.due ? fmtD(parseD(l.due)) : ''}</td><td>${avatar(l.owner, true)} ${esc(l.owner || '')}</td><td>${esc(l.title || '')}${l.body ? `<div class="muted tiny">${esc(l.body)}</div>` : ''}</td><td class="r">${l.data.minutes ? l.data.minutes + ' min' : ''}</td><td class="r">${l.data.km || ''}</td><td class="r">${l.data.gain ? fmtNum(l.data.gain) + ' m' : ''}</td><td class="r">${l.data.pack ? l.data.pack + ' lb' : ''}</td><td class="r"><button class="icon" data-edit>✎</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted">No sessions yet. Log the first one!</td></tr>'}
-      </tbody></table></div>
-      <h3 class="sec">The program</h3>` + listsBlock('training') + `<section class="card">${pinboard('training', 'Workouts, videos & ideas')}</section>`;
+  // ── training ───────────────────────────────────────────────────────────
+  // Cards are what you see; groups are what is stored in data.group. Mobility is one
+  // card holding two groups, dynamic before a session and static after it.
+  const EX_CARDS = [
+    ['hike', 'Hiking', 'group.hike', [['hike', null, null]]],
+    ['strength', 'Strength', 'group.strength', [['strength', null, null]]],
+    ['mobility', 'Mobility', 'group.mobility', [['dynamic', 'Dynamic · before exercise', 'sub.dynamic'], ['static', 'Static · after exercise', 'sub.static']]],
+  ];
+  const EX_GROUPS = [['hike', 'Hiking'], ['strength', 'Strength'], ['dynamic', 'Mobility · dynamic (before)'], ['static', 'Mobility · static (after)']];
+  const METRICS = [['reps', 'Sets & reps'], ['hold', 'Sets & hold (seconds)'], ['session', 'Whole session (time, distance)']];
+  const PH_COLORS = ['#6eaedf', '#62c79b', '#f2c46d', '#e3a35f', '#c58fe4', '#e48fc6'];
+
+  const exAll = () => items((i) => i.section === 'training-regimen' && i.kind === 'exercise').sort((a, b) => (a.sort || 0) - (b.sort || 0));
+  const exIn = (g) => exAll().filter((x) => (x.data || {}).group === g);
+  const phasesAll = () => items((i) => i.section === 'training' && i.kind === 'phase').sort((a, b) => String(a.due || '').localeCompare(String(b.due || '')));
+  const msAll = () => items((i) => i.section === 'training' && i.kind === 'milestone').sort((a, b) => String(a.due || '').localeCompare(String(b.due || '')));
+  const logsAll = () => items((i) => i.section === 'training-log' && i.kind === 'log').sort((a, b) => String(b.due || '').localeCompare(String(a.due || '')));
+  const phEnd = (p) => (p.data && p.data.end) || p.due;
+  const phNow = () => { const t = isoD(todayUTC()); return phasesAll().find((p) => p.due && p.due <= t && phEnd(p) >= t) || null; };
+  const phColor = (p) => { const i = phasesAll().findIndex((x) => x.id === p.id); return (p.data && p.data.color) || PH_COLORS[(i < 0 ? 0 : i) % PH_COLORS.length]; };
+  const phLeft = (p) => { const d = Math.ceil((parseD(phEnd(p) || p.due) - todayUTC()) / 864e5); return d >= 0 ? d + (d === 1 ? ' day left' : ' days left') : ''; };
+  const num = (v) => (v === '' || v == null ? null : Number(v));
+
+  // ── editable copy: every paragraph the app writes on this page ─────────
+  // Defaults live in js/guides.js; an override is one item in section 'training-copy'.
+  const COPY = (GUIDE && GUIDE.trainingCopy) || {};
+  const copyOf = (slot) => items((i) => i.section === 'training-copy' && i.kind === 'text' && (i.data || {}).slot === slot)[0];
+  const copyText = (slot) => { const c = copyOf(slot); return c && c.body != null ? c.body : (COPY[slot] || ''); };
+  const mdInline = (t) => linkify(t).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  function mdBlock(t) {
+    const out = []; let ul = [], para = [];
+    const flushP = () => { if (para.length) { out.push('<p>' + mdInline(para.join('\n')) + '</p>'); para = []; } };
+    const flushU = () => { if (ul.length) { out.push('<ul class="ticks">' + ul.map((x) => '<li>' + mdInline(x) + '</li>').join('') + '</ul>'); ul = []; } };
+    String(t || '').split('\n').forEach((raw) => {
+      const line = raw.trim();
+      if (!line) { flushP(); flushU(); return; }
+      if (/^##\s+/.test(line)) { flushP(); flushU(); out.push('<h3>' + mdInline(line.replace(/^##\s+/, '')) + '</h3>'); return; }
+      if (/^-\s+/.test(line)) { flushP(); ul.push(line.replace(/^-\s+/, '')); return; }
+      flushU(); para.push(line);
+    });
+    flushP(); flushU(); return out.join('');
+  }
+  const pen = (slot) => `<button class="icon cpen" data-copy="${esc(slot)}" title="Edit this text">✎</button>`;
+  const copyP = (slot, cls) => `<div class="copy ${cls || ''}"><p>${mdInline(copyText(slot))}</p>${pen(slot)}</div>`;
+  const copyRich = (slot) => `<div class="copy rich">${mdBlock(copyText(slot))}${pen(slot)}</div>`;
+
+  function editCopy(slot) {
+    const c = copyOf(slot), cur = c && c.body != null ? c.body : (COPY[slot] || '');
+    modal(`<form class="form"><h3>Edit this text</h3>
+      <label>Text<textarea name="body" rows="${slot === 'training.notes' ? 16 : 4}">${esc(cur)}</textarea></label>
+      <p class="muted tiny">A blank line starts a new paragraph. <b>**bold**</b> for bold, a line starting <b>-&nbsp;</b> for a bullet, <b>##&nbsp;</b> for a heading. Links become links on their own.</p>
+      <div class="actions">${c ? '<button type="button" class="btn ghost" data-reset>Reset to the original</button>' : ''}<span class="grow"></span>
+        <button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div></form>`,
+    (card, close) => {
+      const f = $('form', card);
+      const rs = $('[data-reset]', f); if (rs) rs.onclick = () => { close(); deleteItem(c.id); };
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        const it = c ? Object.assign({}, c) : { section: 'training-copy', kind: 'text', title: slot, data: { slot } };
+        it.body = f.elements.body.value.trim();
+        close(); saveItem(it).then(() => toast('Saved.', 'ok'));
+      };
+    });
+  }
+
+  // The plain-English prescription shown under an exercise name.
+  function presc(x) {
+    const d = x.data || {}, side = d.perSide ? ' per side' : '';
+    const rng = (a, b, j) => (b && Number(b) !== Number(a) ? a + (j || '–') + b : String(a));
+    if (d.metric === 'session') return [d.startWk ? rng(d.startWk, d.endWk, ' → ') + ' ' + (d.unit === 'h' ? 'h' : 'min') + '/week' : '', d.load].filter(Boolean).join(' · ');
+    if (d.metric === 'hold') return d.lo ? (d.sets || 3) + ' × ' + rng(d.lo, d.hi) + ' s' + side : '';
+    return d.lo ? (d.sets || 3) + ' × ' + rng(d.lo, d.hi) + ' reps' + side + (d.load ? ' · ' + d.load : '') : (d.load || '');
+  }
+  // What one logged exercise reads as in the session table.
+  function exDone(e) {
+    if (e.metric === 'session') return [e.minutes ? e.minutes + ' min' : '', e.km ? e.km + ' km' : '', e.gain ? fmtNum(e.gain) + ' m' : '', e.pack ? e.pack + ' lb' : ''].filter(Boolean).join(' · ');
+    if (e.metric === 'hold') return [e.sets, e.secs].every((v) => v) ? e.sets + ' × ' + e.secs + ' s' : '';
+    return [e.sets, e.reps].every((v) => v) ? e.sets + ' × ' + e.reps + (e.load ? ' @ ' + e.load + ' lb' : '') : '';
+  }
+  function logLabel(l) {
+    if (l.title) return esc(l.title);
+    const ex = (l.data && l.data.ex) || [];
+    if (!ex.length) return '<span class="muted">Session</span>';
+    return esc(ex.slice(0, 2).map((e) => e.name).join(', ')) + (ex.length > 2 ? ` <span class="muted">+${ex.length - 2}</span>` : '');
+  }
+
+  const TRAIN_TABS = [['', 'Log'], ['program', 'Program'], ['regimen', 'Regimen']];
+
+  pages.training = (arg) => {
+    const tab = ['program', 'regimen'].indexOf(arg) >= 0 ? arg : '';
+    const tabs = `<nav class="tabs">${TRAIN_TABS.map(([k, t]) => `<a href="#/training${k ? '/' + k : ''}" class="${k === tab ? 'on' : ''}">${t}</a>`).join('')}</nav>`;
+    return pageHead('training', null, 'Adam') + tabs + (tab === 'program' ? trainProgram() : tab === 'regimen' ? trainRegimen() : trainLog());
   };
+
+  // ── tab 1: the log ─────────────────────────────────────────────────────
+  function trainLog() {
+    const logs = logsAll(), wk = addD(todayUTC(), -6), p = phNow();
+    const stat = (who, since) => logs.filter((l) => l.owner === who && (!since || (l.due && parseD(l.due) >= since)))
+      .reduce((s, l) => ({ n: s.n + 1, min: s.min + (l.data.minutes || 0), km: s.km + (l.data.km || 0), gain: s.gain + (l.data.gain || 0) }), { n: 0, min: 0, km: 0, gain: 0 });
+    const row = (l) => {
+      const ex = (l.data.ex || []);
+      return `<tr data-id="${l.id}"><td class="nw">${l.due ? fmtD(parseD(l.due), { short: 1 }) : ''}</td>
+        <td class="nw">${avatar(l.owner, true)} ${esc(l.owner || '')}</td>
+        <td><div class="it-title">${logLabel(l)}</div>
+          ${ex.length ? `<div class="exchips">${ex.map((e) => `<span class="exchip" title="${esc(exDone(e))}">${esc(e.name)}${exDone(e) ? ` <em>${esc(exDone(e))}</em>` : ''}</span>`).join('')}</div>` : ''}
+          ${l.body ? `<div class="muted tiny">${esc(l.body)}</div>` : ''}</td>
+        <td class="r nw">${l.data.minutes ? l.data.minutes + ' min' : ''}</td><td class="r">${l.data.km || ''}</td>
+        <td class="r nw">${l.data.gain ? fmtNum(l.data.gain) + ' m' : ''}</td><td class="r nw">${l.data.pack ? l.data.pack + ' lb' : ''}</td>
+        <td class="r"><button class="icon" data-log-edit>✎</button></td></tr>`;
+    };
+    return `
+      <div class="tbar">
+        ${p ? `<span class="chip" style="--c:${phColor(p)}"><i></i><b>${esc(p.title || '')}</b>${phLeft(p) ? `<em>${phLeft(p)}</em>` : ''}</span>`
+          : `<span class="chip dim"><i></i><b>No phase covers today</b><em><a href="#/training/program">Set one up</a></em></span>`}
+        <span class="grow"></span><button class="btn" data-log-new>+ Log a session</button>
+      </div>
+      <div class="grid3">${PEOPLE.map((who) => { const a = stat(who), w = stat(who, wk);
+        return `<div class="card stat" style="--c:${COLORS[who]}"><div class="role-h">${avatar(who)}<b>${who}</b></div>
+          <div class="sg"><div><small>This week</small><b>${Math.round(w.min / 60 * 10) / 10} h</b><em>${w.n} session${w.n === 1 ? '' : 's'}</em></div>
+          <div><small>All time</small><b>${Math.round(a.min / 60)} h</b><em>${a.km.toFixed(0)} km · ${fmtNum(a.gain)} m climb</em></div></div></div>`; }).join('')}</div>
+      <div class="card"><table class="tbl logtbl"><thead><tr><th>Date</th><th>Who</th><th>Session</th><th class="r">Time</th><th class="r">km</th><th class="r">Climb</th><th class="r">Pack</th><th></th></tr></thead>
+        <tbody>${logs.slice(0, 60).map(row).join('') || '<tr><td colspan="8" class="muted">No sessions yet. Log the first one.</td></tr>'}</tbody></table></div>`;
+  }
+
+  // ── tab 2: the program (timeline, phases, milestones) ──────────────────
+  function trainProgram() {
+    const ph = phasesAll(), ms = msAll();
+    const targets = (p) => [['Cardio', p.data.cardio], ['Hiking', p.data.hike], ['Strength', p.data.strength], ['Pack', p.data.pack]]
+      .filter(([, v]) => v).map(([k, v]) => `<span class="tgt"><small>${k}</small>${esc(v)}</span>`).join('');
+    const phaseRow = (p) => `<li class="phr" data-id="${p.id}" style="--c:${phColor(p)}">
+      <span class="phr-bar"></span>
+      <div class="phr-m"><div class="phr-h"><b>${esc(p.title || '')}</b>${phNow() && phNow().id === p.id ? '<span class="tag now">Now</span>' : ''}</div>
+        <div class="phr-d">${p.due ? fmtD(parseD(p.due), { short: 1 }) : '—'} → ${phEnd(p) ? fmtD(parseD(phEnd(p)), { short: 1 }) : '—'}</div>
+        ${p.body ? `<div class="it-body">${linkify(p.body)}</div>` : ''}
+        ${targets(p) ? `<div class="tgts">${targets(p)}</div>` : ''}</div>
+      <button class="icon" data-phase-edit title="Edit phase">✎</button></li>`;
+    const msRow = (m) => { const past = m.due && parseD(m.due) < todayUTC();
+      return `<li class="it msr${m.done ? ' done' : ''}" data-id="${m.id}"><input type="checkbox" class="cb" ${m.done ? 'checked' : ''} aria-label="Done">
+        <div class="it-main"><div class="it-title">${esc(m.title || '')}</div>
+          ${m.body ? `<div class="it-body">${linkify(m.body)}</div>` : ''}
+          <div class="it-meta"><span class="due${past && !m.done ? ' late' : ''}">${m.due ? fmtD(parseD(m.due)) : 'No date'}</span>${m.owner ? `<span class="who" style="--c:${COLORS[m.owner]}">${esc(m.owner)}</span>` : ''}</div></div>
+        <button class="icon" data-ms-edit title="Edit milestone">✎</button></li>`; };
+    return `
+      <div class="tbar"><h3>Timeline</h3><span class="grow"></span>
+        <button class="btn ghost sm" data-phase-new>+ Phase</button><button class="btn ghost sm" data-ms-new>+ Milestone</button></div>
+      ${timelineHTML(ph, ms)}
+      <div class="grid2 progcols">
+        <section class="card"><header class="ch"><h4>Phases</h4><span class="grow"></span><span class="muted tiny">Each one becomes a bar above</span></header>
+          <ul class="phl">${ph.map(phaseRow).join('') || '<li class="empty">No phases yet. Add one and it appears on the timeline.</li>'}</ul>
+          <p><button class="btn ghost sm" data-phase-new>+ Add a phase</button></p></section>
+        <section class="card"><header class="ch"><h4>Milestones</h4><span class="grow"></span><span class="muted tiny">${ms.filter((m) => m.done).length}/${ms.length} done</span></header>
+          <ul class="items msl">${ms.map(msRow).join('') || '<li class="empty">No milestones yet.</li>'}</ul>
+          <p><button class="btn ghost sm" data-ms-new>+ Add a milestone</button></p></section>
+      </div>`;
+  }
+
+  function timelineHTML(ph, ms) {
+    const t = trip(), today = todayUTC();
+    const ds = [today.getTime(), t.leaveD.getTime()];
+    ph.forEach((p) => { if (p.due) ds.push(parseD(p.due).getTime()); if (phEnd(p)) ds.push(parseD(phEnd(p)).getTime()); });
+    ms.forEach((m) => { if (m.due) ds.push(parseD(m.due).getTime()); });
+    let lo = new Date(Math.min.apply(null, ds)), hi = new Date(Math.max.apply(null, ds));
+    lo = new Date(Date.UTC(lo.getUTCFullYear(), lo.getUTCMonth(), 1));
+    hi = new Date(Date.UTC(hi.getUTCFullYear(), hi.getUTCMonth() + 1, 1));
+    const span = Math.max(864e5, hi - lo);
+    const pos = (d) => Math.max(0, Math.min(100, 100 * ((d instanceof Date ? d : parseD(d)) - lo) / span));
+    const months = []; for (let d = new Date(lo); d < hi; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) months.push(d);
+
+    const laneEnd = [];
+    const bars = ph.filter((p) => p.due).map((p) => {
+      const s = parseD(p.due), e = parseD(phEnd(p) || p.due);
+      let lane = laneEnd.findIndex((x) => x <= s.getTime());
+      if (lane < 0) { laneEnd.push(e.getTime()); lane = laneEnd.length - 1; } else laneEnd[lane] = e.getTime();
+      return `<button class="tl-bar${s <= today && today <= e ? ' live' : ''}" data-id="${p.id}" data-phase-edit
+        title="${esc((p.title || '') + ' · ' + fmtD(s, { short: 1 }) + ' – ' + fmtD(e, { short: 1 }))}"
+        style="left:${pos(s)}%;width:${Math.max(2, pos(e) - pos(s))}%;top:${lane * 46}px;--c:${phColor(p)}">
+        <b>${esc(p.title || '')}</b><em>${fmtD(s, { short: 1 })} – ${fmtD(e, { short: 1 })}</em></button>`;
+    });
+    // Stack milestone labels into as many rows as it takes to stop them overlapping.
+    const GAP = 26, MAXROW = 4, rowX = [];
+    const pins = ms.filter((m) => m.due).map((m) => {
+      const x = pos(m.due);
+      let r = rowX.findIndex((v) => x - v > GAP);
+      if (r < 0 && rowX.length < MAXROW) { rowX.push(x); r = rowX.length - 1; }
+      else { if (r < 0) r = rowX.indexOf(Math.min.apply(null, rowX)); rowX[r] = x; }
+      return `<button class="tl-pin${m.done ? ' done' : ''}${x > 70 ? ' flip' : ''}" data-id="${m.id}" data-ms-edit
+        title="${esc((m.title || '') + ' · ' + fmtD(parseD(m.due)))}" style="left:${x}%;top:${r * 36}px">
+        <i></i><span><b>${esc(m.title || '')}</b><em>${fmtD(parseD(m.due), { short: 1 })}</em></span></button>`;
+    });
+    const rowsN = Math.max(1, rowX.length);
+    return `<div class="tl"><div class="tl-scroll"><div class="tl-in">
+      <div class="tl-months">${months.map((d) => `<span style="left:${pos(d)}%">${MON[d.getUTCMonth()]}${d.getUTCMonth() === 0 ? ' ’' + String(d.getUTCFullYear()).slice(2) : ''}</span>`).join('')}</div>
+      <div class="tl-grid">${months.map((d) => `<i style="left:${pos(d)}%"></i>`).join('')}<u class="tl-now" style="left:${pos(today)}%"><b>Today</b></u></div>
+      <div class="tl-bars" style="height:${Math.max(1, laneEnd.length) * 46}px">${bars.join('')}</div>
+      <div class="tl-pins" style="height:${rowsN * 36 + 4}px">${pins.join('')}</div>
+      ${!ph.length && !ms.length ? '<p class="muted tl-empty">Nothing on the timeline yet. Add a phase or a milestone.</p>' : ''}
+    </div></div></div>`;
+  }
+
+  // ── tab 3: the master regimen ──────────────────────────────────────────
+  function trainRegimen() {
+    const vid = (u) => /(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(host(u));
+    const exRow = (x) => `<li class="exi" data-id="${x.id}">
+      <div class="exi-m"><div class="exi-h"><b>${esc(x.title || '')}</b>${presc(x) ? `<em>${esc(presc(x))}</em>` : ''}</div>
+        ${x.body ? `<div class="it-body">${linkify(x.body)}</div>` : ''}
+        ${x.url ? `<a class="lnk${vid(x.url) ? ' vid' : ''}" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${vid(x.url) ? '▶ Form video' : '↗ ' + esc(host(x.url))}</a>` : ''}</div>
+      <button class="icon" data-ex-edit title="Edit exercise">✎</button></li>`;
+    const sub = ([g, label, slot]) => `<div class="exhalf">
+      ${label ? `<h5 class="exsub">${esc(label)}<button class="btn ghost sm" data-ex-new="${g}">+ Add</button></h5>` : ''}
+      ${slot ? copyP(slot, 'muted tiny gb') : ''}
+      <ul class="exl">${exIn(g).map(exRow).join('') || '<li class="empty">Nothing here yet.</li>'}</ul></div>`;
+    return `
+      <div class="tbar"><h3>Master regimen</h3><span class="grow"></span><button class="btn" data-ex-new="strength">+ Add exercise</button></div>
+      ${copyP('regimen.lede', 'muted lede')}
+      <div class="exgrid">${EX_CARDS.map(([key, title, slot, groups]) => `<section class="card exg${groups.length > 1 ? ' wide' : ''}">
+        <header class="ch"><h4>${esc(title)}</h4><span class="grow"></span>${groups.length > 1 ? '' : `<button class="btn ghost sm" data-ex-new="${groups[0][0]}">+ Add</button>`}</header>
+        ${copyP(slot, 'muted tiny gb')}
+        ${groups.length > 1 ? `<div class="exhalves">${groups.map(sub).join('')}</div>` : groups.map(sub).join('')}
+      </section>`).join('')}</div>
+      <details class="note"><summary>Why it's built this way, and where to train in Florida</summary>${copyRich('training.notes')}</details>
+      <section class="card">${pinboard('training', 'Form videos, workouts & ideas')}</section>`;
+  }
+
+  // ── editors ────────────────────────────────────────────────────────────
+  function editExercise(x) {
+    const isNew = !x.id;
+    x = Object.assign({ section: 'training-regimen', kind: 'exercise' }, x);
+    const d = Object.assign({ group: 'strength', metric: 'reps', sets: 3 }, x.data || {});
+    modal(`<form class="form exform">
+      <h3>${isNew ? 'Add an exercise' : 'Edit exercise'}</h3>
+      <label>Exercise<input name="title" required value="${esc(x.title || '')}" placeholder="Romanian deadlifts"></label>
+      <div class="row2"><label>Group<select name="group">${EX_GROUPS.map(([k, tt]) => `<option value="${k}" ${d.group === k ? 'selected' : ''}>${tt}</option>`).join('')}</select></label>
+        <label>Measured as<select name="metric">${METRICS.map(([k, tt]) => `<option value="${k}" ${d.metric === k ? 'selected' : ''}>${tt}</option>`).join('')}</select></label></div>
+      <div data-m="reps"><div class="row3"><label>Sets<input name="sets" type="number" min="1" value="${esc(d.sets || 3)}"></label>
+        <label>Reps from<input name="lo" type="number" min="1" value="${esc(d.metric === 'reps' ? d.lo || '' : '')}" placeholder="20"></label>
+        <label>…up to<input name="hi" type="number" min="1" value="${esc(d.metric === 'reps' ? d.hi || '' : '')}" placeholder="50"></label></div>
+        <p class="muted tiny">Aim for <b>20–100 reps</b> with a weight you could keep going with. Endurance, not max strength.</p></div>
+      <div data-m="hold"><div class="row3"><label>Sets<input name="hsets" type="number" min="1" value="${esc(d.sets || 3)}"></label>
+        <label>Hold from (s)<input name="hlo" type="number" min="1" value="${esc(d.metric === 'hold' ? d.lo || '' : '')}" placeholder="45"></label>
+        <label>…up to (s)<input name="hhi" type="number" min="1" value="${esc(d.metric === 'hold' ? d.hi || '' : '')}" placeholder="90"></label></div></div>
+      <div data-m="session"><div class="row3"><label>Start at<input name="startWk" type="number" min="0" value="${esc(d.startWk || '')}" placeholder="60"></label>
+        <label>Build up to<input name="endWk" type="number" min="0" value="${esc(d.endWk || '')}" placeholder="120"></label>
+        <label>Per week, in<select name="unit"><option value="min" ${d.unit !== 'h' ? 'selected' : ''}>minutes</option><option value="h" ${d.unit === 'h' ? 'selected' : ''}>hours</option></select></label></div></div>
+      <label class="chk"><input type="checkbox" name="perSide" ${d.perSide ? 'checked' : ''}> Count each side separately</label>
+      <label>How heavy / what load<input name="load" value="${esc(d.load || '')}" placeholder="Light — you could do 20 more"></label>
+      <label>Cue or note<textarea name="body" rows="2">${esc(x.body || '')}</textarea></label>
+      <label>Link<input name="url" type="url" value="${esc(x.url || '')}" placeholder="https:// (a form video)"></label>
+      <div class="actions">${!isNew ? '<button type="button" class="btn danger ghost" data-del>Delete</button>' : ''}<span class="grow"></span>
+        <button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">${isNew ? 'Add' : 'Save'}</button></div></form>`,
+    (card, close) => {
+      const f = $('form', card);
+      const sync = () => $$('[data-m]', f).forEach((b) => (b.style.display = b.dataset.m === f.elements.metric.value ? '' : 'none'));
+      f.elements.metric.onchange = sync; sync();
+      const del = $('[data-del]', f); if (del) del.onclick = () => { close(); deleteItem(x.id); };
+      f.onsubmit = (e) => {
+        e.preventDefault(); const E = f.elements, m = E.metric.value;
+        x.title = E.title.value.trim(); x.body = E.body.value.trim() || null; x.url = safeUrl(E.url.value.trim()) || null;
+        x.data = { group: E.group.value, metric: m, load: E.load.value.trim() || null, perSide: E.perSide.checked };
+        if (m === 'reps') { x.data.sets = num(E.sets.value) || 3; x.data.lo = num(E.lo.value); x.data.hi = num(E.hi.value); }
+        if (m === 'hold') { x.data.sets = num(E.hsets.value) || 3; x.data.lo = num(E.hlo.value); x.data.hi = num(E.hhi.value); }
+        if (m === 'session') { x.data.startWk = num(E.startWk.value); x.data.endWk = num(E.endWk.value); x.data.unit = E.unit.value; }
+        close(); saveItem(x).then(() => toast(isNew ? 'Exercise added.' : 'Saved.', 'ok'));
+      };
+    });
+  }
+
+  function editPhase(p) {
+    const isNew = !p.id;
+    p = Object.assign({ section: 'training', kind: 'phase' }, p);
+    const d = Object.assign({}, p.data || {});
+    modal(`<form class="form">
+      <h3>${isNew ? 'Add a phase' : 'Edit phase'}</h3>
+      <label>Phase name<input name="title" required value="${esc(p.title || '')}" placeholder="Phase 3 · Load"></label>
+      <div class="row2"><label>Starts<input type="date" name="start" required value="${esc(p.due || '')}"></label>
+        <label>Ends<input type="date" name="end" required value="${esc(d.end || '')}"></label></div>
+      <label>What this phase is for<textarea name="body" rows="2" placeholder="Add the pack. Back-to-back weekend days.">${esc(p.body || '')}</textarea></label>
+      <div class="row2"><label>Cardio target<input name="cardio" value="${esc(d.cardio || '')}" placeholder="90 min/week"></label>
+        <label>Hiking target<input name="hike" value="${esc(d.hike || '')}" placeholder="4 h/week"></label></div>
+      <div class="row2"><label>Strength target<input name="strength" value="${esc(d.strength || '')}" placeholder="2 × /week"></label>
+        <label>Pack weight<input name="pack" value="${esc(d.pack || '')}" placeholder="15 lb"></label></div>
+      <label>Colour on the timeline<select name="color"><option value="">Automatic</option>${PH_COLORS.map((c) => `<option value="${c}" ${d.color === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+      <div class="actions">${!isNew ? '<button type="button" class="btn danger ghost" data-del>Delete</button>' : ''}<span class="grow"></span>
+        <button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">${isNew ? 'Add phase' : 'Save'}</button></div></form>`,
+    (card, close) => {
+      const f = $('form', card);
+      const del = $('[data-del]', f); if (del) del.onclick = () => { if (confirm(`Delete the phase "${p.title}"?`)) { close(); deleteItem(p.id); } };
+      f.onsubmit = (e) => {
+        e.preventDefault(); const E = f.elements;
+        if (E.end.value < E.start.value) { toast('The phase ends before it starts.', 'bad'); return; }
+        p.title = E.title.value.trim(); p.body = E.body.value.trim() || null; p.due = E.start.value;
+        p.data = { end: E.end.value, cardio: E.cardio.value.trim() || null, hike: E.hike.value.trim() || null,
+          strength: E.strength.value.trim() || null, pack: E.pack.value.trim() || null, color: E.color.value || null };
+        p.sort = parseD(E.start.value).getTime() / 864e5;
+        close(); saveItem(p).then(() => toast(isNew ? 'Phase added to the timeline.' : 'Saved.', 'ok'));
+      };
+    });
+  }
+
+  function editMilestone(m) {
+    const isNew = !m.id;
+    m = Object.assign({ section: 'training', kind: 'milestone', due: isoD(todayUTC()) }, m);
+    modal(`<form class="form">
+      <h3>${isNew ? 'Add a milestone' : 'Edit milestone'}</h3>
+      <label>Milestone<input name="title" required value="${esc(m.title || '')}" placeholder="50 miles in the boots"></label>
+      <div class="row2"><label>Date<input type="date" name="due" required value="${esc(m.due || '')}"></label>
+        <label>Who<select name="owner"><option value="">All of us</option>${PEOPLE.map((pp) => `<option ${m.owner === pp ? 'selected' : ''}>${pp}</option>`).join('')}</select></label></div>
+      <label>Note<textarea name="body" rows="2">${esc(m.body || '')}</textarea></label>
+      <label class="chk"><input type="checkbox" name="done" ${m.done ? 'checked' : ''}> Already done</label>
+      <div class="actions">${!isNew ? '<button type="button" class="btn danger ghost" data-del>Delete</button>' : ''}<span class="grow"></span>
+        <button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">${isNew ? 'Add milestone' : 'Save'}</button></div></form>`,
+    (card, close) => {
+      const f = $('form', card);
+      const del = $('[data-del]', f); if (del) del.onclick = () => { close(); deleteItem(m.id); };
+      f.onsubmit = (e) => {
+        e.preventDefault(); const E = f.elements;
+        m.title = E.title.value.trim(); m.due = E.due.value; m.owner = E.owner.value || null;
+        m.body = E.body.value.trim() || null; m.done = E.done.checked;
+        m.sort = parseD(E.due.value).getTime() / 864e5;
+        close(); saveItem(m).then(() => toast(isNew ? 'Milestone added.' : 'Saved.', 'ok'));
+      };
+    });
+  }
+
+  // ── the session logger: tick the exercises you actually did ────────────
+  function logSession(it) {
+    const isNew = !it.id;
+    it = Object.assign({ section: 'training-log', kind: 'log', owner: S.me, due: isoD(todayUTC()) }, it);
+    const data = Object.assign({}, it.data || {});
+    const picked = {}; (data.ex || []).forEach((e) => (picked[e.id] = e));
+    const all = exAll();
+
+    const fields = (x, e) => {
+      const d = x.data || {}; e = e || {};
+      const v = (a, b) => esc(e[a] != null && e[a] !== '' ? e[a] : (b == null ? '' : b));
+      if (d.metric === 'session') return `<label><small>Min</small><input type="number" min="0" data-f="minutes" value="${v('minutes')}"></label>
+        <label><small>km</small><input type="number" min="0" step="0.1" data-f="km" value="${v('km')}"></label>
+        <label><small>Climb m</small><input type="number" min="0" data-f="gain" value="${v('gain')}"></label>
+        <label><small>Pack lb</small><input type="number" min="0" data-f="pack" value="${v('pack')}"></label>`;
+      if (d.metric === 'hold') return `<label><small>Sets</small><input type="number" min="0" data-f="sets" value="${v('sets', d.sets || 3)}"></label>
+        <label><small>Hold s</small><input type="number" min="0" data-f="secs" value="${v('secs', d.lo || '')}"></label>`;
+      return `<label><small>Sets</small><input type="number" min="0" data-f="sets" value="${v('sets', d.sets || 3)}"></label>
+        <label><small>Reps</small><input type="number" min="0" data-f="reps" value="${v('reps', d.lo || '')}"></label>
+        <label><small>Weight lb</small><input type="number" min="0" step="0.5" data-f="load" value="${v('load')}"></label>`;
+    };
+    const exRows = (g) => exIn(g).map((x) => `<div class="exp${picked[x.id] ? ' on' : ''}" data-ex="${x.id}" data-group="${g}" data-metric="${esc((x.data || {}).metric || 'reps')}" data-name="${esc(x.title || '')}">
+      <label class="exp-h"><input type="checkbox" ${picked[x.id] ? 'checked' : ''}><b>${esc(x.title || '')}</b>${presc(x) ? `<em>${esc(presc(x))}</em>` : ''}</label>
+      <div class="exp-f">${fields(x, picked[x.id])}</div></div>`).join('');
+    const groups = EX_CARDS.map(([key, title, slot, gs]) => {
+      const live = gs.filter(([g]) => exIn(g).length); if (!live.length) return '';
+      return `<div class="exsec"><h5>${esc(title)}${live.length > 1 ? '' : `<button type="button" class="link" data-all="${live[0][0]}">all</button>`}</h5>
+        ${live.map(([g, label]) => (label ? `<h6 class="exsub2">${esc(label)}<button type="button" class="link" data-all="${g}">all</button></h6>` : '') + exRows(g)).join('')}</div>`;
+    }).join('');
+
+    modal(`<form class="form logform">
+      <h3>${isNew ? 'Log a training session' : 'Edit this session'}</h3>
+      <div class="row2"><label>Who<select name="owner">${PEOPLE.map((pp) => `<option ${(it.owner || S.me) === pp ? 'selected' : ''}>${pp}</option>`).join('')}</select></label>
+        <label>Date<input type="date" name="due" value="${esc(it.due || isoD(todayUTC()))}"></label></div>
+      ${all.length ? `<div class="exsel-h"><b>What did you do?</b><span class="muted tiny">Tick what you did — the totals fill in for you</span></div>
+      <div class="exsel">${groups}</div>` : `<p class="muted">No exercises in the regimen yet. <a href="#/training/regimen">Add some first</a>, or just fill in the totals below.</p>`}
+      <div class="row4"><label>Total time (min)<input name="minutes" type="number" min="0" value="${esc(data.minutes || '')}"></label>
+        <label>Distance (km)<input name="km" type="number" min="0" step="0.1" value="${esc(data.km || '')}"></label>
+        <label>Climb (m)<input name="gain" type="number" min="0" value="${esc(data.gain || '')}"></label>
+        <label>Pack (lb)<input name="pack" type="number" min="0" value="${esc(data.pack || '')}"></label></div>
+      <label>Name this session (optional)<input name="title" value="${esc(it.title || '')}" placeholder="Garage stairs with the pack"></label>
+      <label>How did it feel?<textarea name="body" rows="2">${esc(it.body || '')}</textarea></label>
+      <div class="actions">${!isNew ? '<button type="button" class="btn danger ghost" data-del>Delete</button>' : ''}<span class="grow"></span>
+        <button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">${isNew ? 'Save session' : 'Save'}</button></div></form>`,
+    (card, close) => {
+      const f = $('form', card);
+      const totals = ['minutes', 'km', 'gain', 'pack'];
+      totals.forEach((n) => (f.elements[n].oninput = () => (f.elements[n].dataset.touched = '1')));
+      const collect = () => $$('.exp.on', f).map((row) => {
+        const e = { id: row.dataset.ex, name: row.dataset.name, metric: row.dataset.metric, group: row.dataset.group };
+        $$('[data-f]', row).forEach((i) => { const v = num(i.value); if (v != null && !isNaN(v)) e[i.dataset.f] = v; });
+        return e;
+      });
+      const retotal = () => {
+        const ex = collect();
+        const sum = (k) => ex.reduce((s, e) => s + (Number(e[k]) || 0), 0);
+        const t = { minutes: sum('minutes') + Math.round(ex.reduce((s, e) => s + (e.metric === 'hold' ? (e.sets || 0) * (e.secs || 0) : 0), 0) / 60),
+          km: Math.round(sum('km') * 10) / 10, gain: sum('gain'), pack: ex.reduce((m, e) => Math.max(m, Number(e.pack) || 0), 0) };
+        totals.forEach((n) => { const el = f.elements[n]; if (el.dataset.touched !== '1') el.value = t[n] || ''; });
+      };
+      $$('.exp', f).forEach((row) => {
+        const cb = $('input[type=checkbox]', row);
+        cb.onchange = () => { row.classList.toggle('on', cb.checked); retotal(); };
+        $$('[data-f]', row).forEach((i) => (i.oninput = () => { if (!cb.checked) { cb.checked = true; row.classList.add('on'); } retotal(); }));
+      });
+      $$('[data-all]', f).forEach((b) => (b.onclick = () => {
+        const rows = $$(`.exp[data-group="${b.dataset.all}"]`, f), on = rows.some((r) => !r.classList.contains('on'));
+        rows.forEach((r) => { $('input[type=checkbox]', r).checked = on; r.classList.toggle('on', on); }); retotal();
+      }));
+      const del = $('[data-del]', f); if (del) del.onclick = () => { close(); deleteItem(it.id); };
+      f.onsubmit = (e) => {
+        e.preventDefault(); const E = f.elements;
+        it.owner = E.owner.value; it.due = E.due.value; it.title = E.title.value.trim() || null; it.body = E.body.value.trim() || null;
+        it.data = Object.assign({}, data, { ex: collect(), minutes: num(E.minutes.value) || 0, km: num(E.km.value) || 0, gain: num(E.gain.value) || 0, pack: num(E.pack.value) || 0 });
+        close(); saveItem(it).then(() => toast(isNew ? 'Session logged.' : 'Saved.', 'ok'));
+      };
+    });
+  }
+
+  function bindTraining(root) {
+    $$('[data-copy]', root).forEach((b) => (b.onclick = () => editCopy(b.dataset.copy)));
+    $$('[data-log-new]', root).forEach((b) => (b.onclick = () => logSession({})));
+    $$('[data-log-edit]', root).forEach((b) => (b.onclick = () => { const l = findItem(b); if (l) logSession(Object.assign({}, l)); }));
+    $$('[data-ex-new]', root).forEach((b) => (b.onclick = () => editExercise({ data: { group: b.dataset.exNew || 'strength', metric: b.dataset.exNew === 'hike' ? 'session' : 'reps', sets: 3 } })));
+    $$('[data-ex-edit]', root).forEach((b) => (b.onclick = () => { const x = findItem(b); if (x) editExercise(Object.assign({}, x)); }));
+    $$('[data-phase-new]', root).forEach((b) => (b.onclick = () => editPhase({})));
+    $$('[data-phase-edit]', root).forEach((b) => (b.onclick = () => { const p = findItem(b); if (p) editPhase(Object.assign({}, p)); }));
+    $$('[data-ms-new]', root).forEach((b) => (b.onclick = () => editMilestone({})));
+    $$('[data-ms-edit]', root).forEach((b) => (b.onclick = () => { const m = findItem(b); if (m) editMilestone(Object.assign({}, m)); }));
+  }
 
   pages.packing = () => pageHead('packing', 'What goes in the duffel and the daypack, for each of us.', 'Norah') + GUIDE.packing(trip()) + listsBlock('packing', { kind: 'pack' }) + `<section class="card">${pinboard('packing', 'Gear research: links & photos')}</section>`;
   pages.medical = () => pageHead('medical', 'Altitude, medication, vaccines and staying well on the trail.', 'Norah') + GUIDE.medical(trip()) + `<h3 class="sec">Our lists</h3>` + listsBlock('medical') + `<section class="card">${pinboard('medical', 'Medical research: links & notes')}</section>`;
@@ -619,7 +1011,7 @@
     $$('[data-new-card]', root).forEach((b) => (b.onclick = () => editItem({ section: b.dataset.newCard, kind: 'card' }, { heading: 'Add a note, link or photo' })));
     $$('[data-new-flight]', root).forEach((b) => (b.onclick = () => editItem({ section: 'flights', kind: 'flight', title: 'Option', data: { from: 'MCO' } }, { heading: 'Add a flight option' })));
     $$('[data-choose]', root).forEach((b) => (b.onclick = () => { const it = findItem(b); saveItem(Object.assign({}, it, { data: Object.assign({}, it.data, { chosen: !it.data.chosen }) })); }));
-    $$('[data-new-log]', root).forEach((b) => (b.onclick = () => editItem({ section: 'training-log', kind: 'log', owner: S.me, due: isoD(todayUTC()) }, { heading: 'Log a training session' })));
+    bindTraining(root);
     $$('[data-new-budget]', root).forEach((b) => (b.onclick = () => editItem({ section: 'budget', list_id: b.dataset.newBudget || null, kind: 'budget', data: { pp: 0, status: 'estimate' } }, { heading: 'Add a budget line' })));
     $$('[data-pp]', root).forEach((inp) => (inp.onchange = () => { const it = findItem(inp); saveItem(Object.assign({}, it, { data: Object.assign({}, it.data, { pp: Number(inp.value) || 0 }) })).then(() => { softRender(); toast('Saved ✓', 'ok'); }); }));
     $$('[data-status]', root).forEach((s) => (s.onchange = () => { const it = findItem(s); saveItem(Object.assign({}, it, { data: Object.assign({}, it.data, { status: s.value }) })).then(() => toast('Saved ✓', 'ok')); }));
