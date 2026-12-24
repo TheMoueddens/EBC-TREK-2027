@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBC Trek — May 2027 — Larbi, Adam &amp; Norah</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --ink:#e6e8eb; --ink-2:#b6bcc4; --ink-3:#8b929c;
+    --line:#2d333b; --line-2:#23282f;
+    --bg:#13161a; --bg-2:#1a1e23;
+    --accent:#6eaedf; --accent-soft:#162a3c;
+    --warn:#e39d5f; --warn-soft:#2b1e13;
+    --go:#62c79b; --go-soft:#13281f;
+    --tag-big:#1e3b57; --tag-rest:#173427; --tag-buf:#3b2716;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:48px 28px 96px}
+  header{border-bottom:3px solid var(--ink);padding-bottom:22px;margin-bottom:8px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:10px}
+  h1{font-size:34px;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);font-size:17px;margin:0}
+  h2{font-size:23px;margin:52px 0 6px;letter-spacing:-.01em;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:16px;margin:28px 0 8px;letter-spacing:.01em}
+  p{margin:12px 0}
+  a{color:var(--accent)}
+  .lede{font-size:17px;color:var(--ink-2)}
+  small,.fine{font-size:13.5px;color:var(--ink-3)}
+
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:28px 0 8px}
+  .fact{background:var(--bg);padding:14px 16px}
+  .fact .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:700}
+  .fact .v{font-size:20px;font-weight:650;margin-top:3px;letter-spacing:-.01em}
+  .fact .n{font-size:12.5px;color:var(--ink-3)}
+
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+  th{text-align:left;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
+     border-bottom:2px solid var(--ink);padding:0 10px 7px;font-weight:700;vertical-align:bottom}
+  td{padding:9px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  tr:last-child td{border-bottom:1px solid var(--line)}
+  td:first-child,th:first-child{padding-left:0}
+  td:last-child,th:last-child{padding-right:0}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dt{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+  tr.total td{border-top:2px solid var(--ink);border-bottom:none;font-weight:700;padding-top:11px}
+  tr.hi td{background:var(--accent-soft)}
+  tr.buf td{background:var(--warn-soft)}
+  .alt{color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+       padding:2px 7px;border-radius:3px;vertical-align:1px}
+  .tag.big{background:var(--tag-big);color:var(--accent)}
+  .tag.rest{background:var(--tag-rest);color:var(--go)}
+  .tag.bufr{background:var(--tag-buf);color:var(--warn)}
+
+  .box{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--bg-2);padding:16px 18px;margin:22px 0}
+  .box.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .box.go{border-left-color:var(--go);background:var(--go-soft)}
+  .box h3{margin:0 0 6px;font-size:15px}
+  .box p:last-child{margin-bottom:0}
+  .box p:first-of-type{margin-top:0}
+
+  ul,ol{margin:12px 0;padding-left:22px}
+  li{margin:6px 0}
+
+  .check{list-style:none;padding:0;margin:14px 0}
+  .check li{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line-2);margin:0}
+  .check input{margin:4px 0 0;width:17px;height:17px;flex:none;accent-color:var(--accent);cursor:pointer}
+  .check label{cursor:pointer;flex:1}
+  .check .when{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--warn);font-weight:700;margin-bottom:1px}
+  .check input:checked + label{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line)}
+  .check input:checked + label .when{color:var(--ink-3)}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media(max-width:680px){.cols{grid-template-columns:1fr;gap:4px} h1{font-size:27px} .wrap{padding:32px 20px 72px}}
+
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-3)}
+
+  @media print{
+    :root{
+      color-scheme:light;
+      --ink:#1a1d21; --ink-2:#4a5058; --ink-3:#767d86;
+      --line:#e2e5ea; --line-2:#eef0f3;
+      --bg:#ffffff; --bg-2:#f7f8fa;
+      --accent:#1d5c8f; --accent-soft:#eaf2f8;
+      --warn:#9a4a0e; --warn-soft:#fdf2e7;
+      --go:#1c6b4a; --go-soft:#e9f5ef;
+      --tag-big:#dce9f3; --tag-rest:#dff0e7; --tag-buf:#f8e6d3;
+    }
+    .wrap{max-width:none;padding:0}
+    h2{page-break-after:avoid} tr{page-break-inside:avoid}
+    .box{page-break-inside:avoid} body{font-size:11pt}
+    a{color:var(--ink);text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Everest Base Camp · Khumbu, Nepal</div>
+  <h1>EBC Trek — May 2027</h1>
+  <p class="sub">Larbi, Adam &amp; Norah · departing after Adam's UCF graduation, Sat May 8, 2027</p>
+</header>
+
+<div class="facts">
+  <div class="fact"><div class="k">Door to door</div><div class="v">21 days</div><div class="n">May 9 – May 29</div></div>
+  <div class="fact"><div class="k">On the trail</div><div class="v">12 days</div><div class="n">Lukla to Lukla</div></div>
+  <div class="fact"><div class="k">Base Camp</div><div class="v">5,364 m</div><div class="n">17,598 ft · May 20</div></div>
+  <div class="fact"><div class="k">High point</div><div class="v">5,545 m</div><div class="n">Kala Patthar · May 21</div></div>
+  <div class="fact"><div class="k">Budget</div><div class="v">~$4,150</div><div class="n">per person, all in</div></div>
+  <div class="fact"><div class="k">Operator</div><div class="v">$1,685</div><div class="n">Nepal Hiking Team, per person</div></div>
+</div>
+<p class="fine">Plan built 2026-12-06 · updated 2026-12-23 with Nepal Hiking Team's extended itinerary. Altitudes are sleeping altitudes unless noted. The operator figures are from their quote; everything else is an estimate to budget against.</p>
+
+<div class="box">
+  <h3>Latest from Nepal Hiking Team · December 2026</h3>
+  <p>Ganga Raj Thapa (co-founder) accepted all three of Larbi's requests:</p>
+  <ul>
+    <li><strong>Slower walk out.</strong> The return from Kala Patthar to Lukla is now four days instead of three, sleeping at Pheriche, Tengboche, Monjo and Lukla. +$60 per person.</li>
+    <li><strong>Extra Kathmandu night.</strong> Three hotel nights after the trek instead of two, one triple room for all three of you at Woodapple Hotel &amp; Spa or Kathmandu Suite Home. +$60 for the room.</li>
+    <li><strong>Lukla flights.</strong> In May they expect to fly <strong>directly from Kathmandu</strong>, with no Ramechhap drive. If the return flight is cancelled for weather, they'll arrange shared helicopter seats for about <strong>$350–400 per person</strong> on top of the normal fare.</li>
+  </ul>
+  <p><strong>Price:</strong> $1,605 per person plus $240 in total for the changes, which comes to about <strong>$5,055 for three</strong> (≈ $1,685 each). They asked us to review it before we book international flights. Open questions are in the <a href="#operator">operator section</a>.</p>
+</div>
+
+<div class="box go">
+  <h3>Why your dates are better than you think</h3>
+  <p>Base Camp is a living tent city only during the climbing season — roughly April through the end of May. Arriving around <strong>May 20</strong> means you'll walk into an occupied camp with expedition teams still cycling through the Icefall. Two weeks later it's bare moraine. You also get warmer nights, blooming rhododendron through the lower valleys, and noticeably thinner crowds than the April peak.</p>
+  <p>The trade-off: haze builds as the monsoon approaches, so afternoon views soften. Start walking early each day — mornings are clear.</p>
+</div>
+
+<h2>Do these five things in December</h2>
+
+<ol>
+  <li><strong>Check all three passports.</strong> Nepal requires 6+ months validity on arrival — so valid past <strong>November 29, 2027</strong>. A renewal is the one thing that can sink the whole trip, and it's free to check right now. The visa itself is simple: $50 for 30 days, paid on arrival at Kathmandu airport, no advance application.</li>
+  <li><strong>Book the international flights.</strong> Most urgent paid item — MCO to Kathmandu in May only gets more expensive from here. Depart <strong>Sunday May 9</strong>, not the evening of the 8th; give yourselves graduation day.</li>
+  <li><strong>Lock in Nepal Hiking Team.</strong> Their extended itinerary is in. Spring is peak season and the strong guides are committed by January, so get answers to the open questions in the operator section and pay the deposit.</li>
+  <li><strong>Buy insurance that covers trekking to 6,000 m with helicopter evacuation.</strong> Ordinary travel insurance excludes everything above about 4,500 m, which is most of your trek.</li>
+  <li><strong>Start training, and book a doctor's visit.</strong> Five months is a genuinely good runway from where you're starting. This is the single thing that decides whether the trek is extraordinary or miserable.</li>
+</ol>
+
+<h2>Booking critical path</h2>
+<p class="lede">Tick these off as you go — the page remembers.</p>
+
+<ul class="check" id="cp">
+  <li><input type="checkbox" id="c1"><label for="c1"><span class="when">By Dec 20, 2026</span><strong>Verify all three passports</strong> expire after Nov 29, 2027. Renew immediately if not — routine service runs 6–8 weeks, and that is before any trek deposit.</label></li>
+  <li><input type="checkbox" id="c2"><label for="c2"><span class="when">By Dec 20, 2026</span><strong>Book MCO ↔ KTM flights.</strong> Out May 9, back May 28. Expect one or two stops via Doha, Dubai, or Istanbul; around 28 hours each way. Book all three on one reservation so you're reseated together if a leg goes wrong.</label></li>
+  <li><input type="checkbox" id="c3"><label for="c3"><span class="when">By Jan 15, 2027</span><strong>Confirm Nepal Hiking Team and pay the deposit.</strong> The extended itinerary was received Dec 2026. Before paying, get written answers to the open questions in the operator section: whether the price includes the extras, rooms for three on the trek, the guide's name and payment terms.</label></li>
+  <li><input type="checkbox" id="c4"><label for="c4"><span class="when">By Jan 31, 2027</span><strong>Buy travel insurance.</strong> Must state trekking coverage to 6,000 m, helicopter evacuation, and medical repatriation. Keep the policy number and the 24-hour number on paper in each person's pack.</label></li>
+  <li><input type="checkbox" id="c5"><label for="c5"><span class="when">By Jan 31, 2027</span><strong>Doctor's visit, all three.</strong> Ask about acetazolamide (Diamox), an antibiotic for traveller's diarrhea, and bring vaccines current: typhoid, Hepatitis A, Tdap.</label></li>
+  <li><input type="checkbox" id="c6"><label for="c6"><span class="when">By Feb 15, 2027</span><strong>Buy boots.</strong> Earliest possible — they need 50+ miles of walking before Lukla. Fitted at a real outfitter, late in the day when feet are swollen, with the socks you'll actually trek in.</label></li>
+  <li><input type="checkbox" id="c7"><label for="c7"><span class="when">By Mar 15, 2027</span><strong>Order the rest of the buy-at-home gear.</strong> See the gear list. Don't buy a down jacket or sleeping bag: Nepal Hiking Team lends them, which saves roughly $400–600 each.</label></li>
+  <li><input type="checkbox" id="c8"><label for="c8"><span class="when">By Mar 31, 2027</span><strong>Confirm the Kathmandu hotel.</strong> Nepal Hiking Team books it: one triple room for the nights of May 11–12 and May 25–27, at Woodapple Hotel &amp; Spa or Kathmandu Suite Home. Get the final name and address in writing.</label></li>
+  <li><input type="checkbox" id="c9"><label for="c9"><span class="when">By Apr 15, 2027</span><strong>Reconfirm with Nepal Hiking Team:</strong> is the May 13 Lukla flight still direct from Kathmandu? (They expect it will be, but their own terms say peak-season flights go from Ramechhap.) Also confirm the final itinerary, the guide's name, the pickup time and what they need from you.</label></li>
+  <li><input type="checkbox" id="c10"><label for="c10"><span class="when">By May 1, 2027</span><strong>Cash and documents.</strong> Bring clean USD to exchange in Kathmandu; above Namche it's cash only and ATMs are unreliable. Budget about $300 each in Nepali rupees for the trail. Photograph passports, insurance, and permits; email copies to all three of you.</label></li>
+  <li><input type="checkbox" id="c11"><label for="c11"><span class="when">May 3–8, 2027</span><strong>Taper.</strong> Light walking only. No heavy packs, no new gear, no new boots. Pack early so you're not doing it the night after graduation.</label></li>
+</ul>
+
+<h2>Day by day</h2>
+
+<p class="lede">Nepal Hiking Team's private extended itinerary, mapped onto your dates. Day numbers are theirs. Distances and hours are their estimates.</p>
+
+<table>
+<thead><tr><th>Date</th><th>Day</th><th>Where</th><th class="num">Sleep at</th><th class="num">Walk</th></tr></thead>
+<tbody>
+<tr><td class="dt">Sat May 8</td><td class="alt">—</td><td><strong>Adam graduates</strong>, Orlando</td><td class="num alt">—</td><td class="num alt">—</td></tr>
+<tr><td class="dt">Sun May 9</td><td class="alt">—</td><td>Fly MCO → Kathmandu</td><td class="num alt">in transit</td><td class="num alt">—</td></tr>
+<tr><td class="dt">Mon May 10</td><td class="alt">—</td><td>In transit</td><td class="num alt">in transit</td><td class="num alt">—</td></tr>
+<tr><td class="dt">Tue May 11</td><td class="alt">1</td><td>Arrive Tribhuvan Airport · visa on arrival · NHT meets you and drives you to the hotel</td><td class="num alt">1,400 m</td><td class="num alt">—</td></tr>
+<tr><td class="dt">Wed May 12</td><td class="alt">2</td><td>Kathmandu · jet-lag rest, trip briefing, hand over documents, collect loaned down jacket, sleeping bag and duffel <span class="tag rest">rest</span></td><td class="num alt">1,400 m</td><td class="num alt">—</td></tr>
+<tr class="hi"><td class="dt">Thu May 13</td><td class="alt">3</td><td><strong>Fly Kathmandu → Lukla</strong> · trek to Phakding through Sherpa villages</td><td class="num alt">2,652 m</td><td class="num">8 km · 3 h</td></tr>
+<tr><td class="dt">Fri May 14</td><td class="alt">4</td><td>Phakding → Namche Bazaar · Monjo, enter Sagarmatha National Park</td><td class="num alt">3,440 m</td><td class="num">10–12 km · 6 h</td></tr>
+<tr><td class="dt">Sat May 15</td><td class="alt">5</td><td>Namche · acclimatize, hike up to Hotel Everest View (3,962 m) and back <span class="tag rest">accl</span></td><td class="num alt">3,440 m</td><td class="num">3–4 km · 3–4 h</td></tr>
+<tr><td class="dt">Sun May 16</td><td class="alt">6</td><td>Namche → Tengboche · rhododendron forest, the monastery</td><td class="num alt">3,860 m</td><td class="num">10–11 km · 5 h</td></tr>
+<tr><td class="dt">Mon May 17</td><td class="alt">7</td><td>Tengboche → Dingboche · via Pangboche, Somare and Orsho</td><td class="num alt">4,410 m</td><td class="num">11–12 km · 5 h</td></tr>
+<tr><td class="dt">Tue May 18</td><td class="alt">8</td><td>Dingboche · acclimatize, hike Nagarjun Hill and back <span class="tag rest">accl</span></td><td class="num alt">4,410 m</td><td class="num">5–6 km · 4–5 h</td></tr>
+<tr><td class="dt">Wed May 19</td><td class="alt">9</td><td>Dingboche → Lobuche · Thukla Pass memorials, Taboche and Nuptse</td><td class="num alt">4,910 m</td><td class="num">11–12 km · 5 h</td></tr>
+<tr class="hi"><td class="dt">Thu May 20</td><td class="alt">10</td><td><strong>Lobuche → Gorak Shep → BASE CAMP (5,364 m)</strong> → back to Gorak Shep <span class="tag big">the day</span></td><td class="num alt">5,180 m</td><td class="num">14–15 km · 8 h</td></tr>
+<tr class="hi"><td class="dt">Fri May 21</td><td class="alt">11</td><td><strong>Kala Patthar sunrise (5,545 m)</strong> → descend via Lobuche and Thukla to Pheriche <span class="tag big">high point</span></td><td class="num alt">4,210 m</td><td class="num">13–14 km · 7 h</td></tr>
+<tr><td class="dt">Sat May 22</td><td class="alt">12</td><td>Pheriche → Tengboche · Ama Dablam views, Imja Khola bridge, Deboche forest. Afternoon at the monastery <span class="tag rest">new · slower</span></td><td class="num alt">3,860 m</td><td class="num">10–11 km · 5–6 h</td></tr>
+<tr><td class="dt">Sun May 23</td><td class="alt">13</td><td>Tengboche → Namche (lunch, shops) → Monjo · Hillary Bridge, Dudh Koshi river</td><td class="num alt">2,835 m</td><td class="num">15–16 km · 6–7 h</td></tr>
+<tr><td class="dt">Mon May 24</td><td class="alt">14</td><td>Monjo → Lukla · Benkar, Phakding, Ghat · last trail day, celebrate with guide and porters</td><td class="num alt">2,800 m</td><td class="num">11–12 km · 5–6 h</td></tr>
+<tr class="hi"><td class="dt">Tue May 25</td><td class="alt">15</td><td><strong>Fly Lukla → Kathmandu</strong> · transfer to hotel</td><td class="num alt">1,400 m</td><td class="num alt">—</td></tr>
+<tr class="buf"><td class="dt">Wed May 26</td><td class="alt">16</td><td>Kathmandu <span class="tag bufr">reserve</span> · held for Lukla weather</td><td class="num alt">1,400 m</td><td class="num alt">—</td></tr>
+<tr class="buf"><td class="dt">Thu May 27</td><td class="alt">17</td><td>Kathmandu <span class="tag bufr">reserve</span> · if unused, Boudhanath, Patan, real food, shopping</td><td class="num alt">1,400 m</td><td class="num alt">—</td></tr>
+<tr><td class="dt">Fri May 28</td><td class="alt">18</td><td>NHT drives you to the airport · fly Kathmandu → MCO</td><td class="num alt">in transit</td><td class="num alt">—</td></tr>
+<tr><td class="dt">Sat May 29</td><td class="alt">—</td><td>Home, Orlando</td><td class="num alt">—</td><td class="num alt">—</td></tr>
+</tbody>
+</table>
+<p class="fine">The operator's email numbers two days as "Day 14". The second one, Lukla → Kathmandu, is Day 15 above. Their "Day 16/17" is the two reserve days. Meals on the trail (Days 3–14): breakfast, lunch and dinner. In Kathmandu: breakfast only.</p>
+
+<div class="box warn">
+  <h3>The two reserve days are not spare days</h3>
+  <p>Lukla's runway sits at 2,860 m between mountains with no instrument approach. Flights cancel for cloud routinely, sometimes for several days running, and when they resume there's a backlog. Trekkers miss international flights over this every single season.</p>
+  <p>May 26 and 27 exist purely to absorb that. <strong>Do not book the flight home earlier than May 28.</strong> The slower walk out used up one of the old cushion days: you now have two days of margin instead of three. If you want the third day back, book the flight home for <strong>May 29</strong> and ask NHT for one more hotel night (about $60 for the room).</p>
+  <p>If you're stuck in Lukla anyway, NHT will arrange shared helicopter seats for about <strong>$350–400 per person</strong> on top of the regular fare. Keep about $1,200 unspent for that.</p>
+</div>
+
+<div class="box">
+  <h3>Ramechhap: probably not, but confirm in April</h3>
+  <p>In peak spring season, roughly <strong>March 15 to May 15</strong>, most Lukla flights are moved out of Kathmandu to Manthali Airport at Ramechhap, 4–5 hours away by road. That would mean a jeep at about 1:30am on <strong>May 13</strong>.</p>
+  <p>Nepal Hiking Team says that in May they expect to fly you <strong>directly from Kathmandu</strong>. However, their own cost terms still say "during peak season, Lukla flights operate from Ramechhap", and May 13 sits on the edge of that window. Plan for Kathmandu, but keep <strong>May 12 as a genuine rest day</strong> with an early night, and get the airport confirmed in writing in mid-April.</p>
+</div>
+
+<h2>Training: five months from flat ground</h2>
+
+<p class="lede">You're starting from gym fitness rather than trail fitness, and that's fine — the runway is long enough. But understand what you're training for: <strong>twelve consecutive days of five to eight hours on your feet</strong>, on uneven rock, carrying a daypack, with progressively less oxygen. Nothing about it is fast. Time on feet beats intensity, and back-to-back days beat single heroic efforts.</p>
+
+<table>
+<thead><tr><th>Phase</th><th>Window</th><th>The work</th></tr></thead>
+<tbody>
+<tr><td><strong>1 · Base</strong></td><td class="dt">Dec 8 – Jan 10</td><td>Walk 45–60 min, 4×/week, treadmill at 8–10% incline. Strength 2×/week: squats, lunges, step-ups, calf raises, planks. One weekend walk of 5–8 km, no pack. Goal is habit, not suffering.</td></tr>
+<tr><td><strong>2 · Build</strong></td><td class="dt">Jan 11 – Feb 21</td><td>Add stairs 2×/week, 25–35 min continuous. Weekend hike 10–14 km with a 10 lb pack. Keep strength 2×/week. <strong>Boots arrive this phase</strong> — start logging miles in them.</td></tr>
+<tr><td><strong>3 · Load</strong></td><td class="dt">Feb 22 – Apr 4</td><td>Weekend hike 15–20 km with 15–20 lb. Stair machine to 45 min. Begin <strong>back-to-back</strong> Saturday and Sunday walks — this is the phase that actually matters.</td></tr>
+<tr><td><strong>4 · Peak</strong></td><td class="dt">Apr 5 – May 2</td><td>Two consecutive days of 18–22 km with 20 lb, twice in the month. You should finish the second day tired but not broken. Boots fully broken in by now.</td></tr>
+<tr><td><strong>5 · Taper</strong></td><td class="dt">May 3 – May 8</td><td>Easy walking only. Nothing heavy, nothing new. Arrive rested, not freshly trained.</td></tr>
+</tbody>
+</table>
+
+<h3>Getting vertical in Central Florida</h3>
+<p>Orlando's problem is that it has no hills. The workarounds that actually work:</p>
+<ul>
+  <li><strong>Parking garages.</strong> The best hill training in Florida. Find a 6–8 level garage and walk up and down repeatedly with your pack on. Downhill reps matter as much as uphill — descending from Kala Patthar to Pheriche is where knees and quads fail.</li>
+  <li><strong>Stadium stairs.</strong> UCF's own stadium, when open to the public.</li>
+  <li><strong>Treadmill at maximum incline</strong>, walking, with the pack. Don't hold the rails.</li>
+  <li><strong>StairMaster</strong>, 30–45 minutes continuous, pack on. Dull, and the closest thing to Namche hill you'll find.</li>
+</ul>
+<p>What you cannot train for in Florida is altitude. Accept that and respect the acclimatization days — those two rest days on May 15 and 18 are doing more for your odds than anything you do in a gym.</p>
+
+<div class="box">
+  <h3>Three people, three different bodies</h3>
+  <p>Altitude tolerance has very little to do with fitness, age, or who is strongest at sea level. The fittest person in the group is just as likely to be the one who struggles. Agree now, before you leave, that symptoms are reported honestly and never treated as weakness — and that any decision to descend belongs to the guide, not to pride.</p>
+</div>
+
+<h2>Budget</h2>
+
+<table>
+<thead><tr><th>Item</th><th class="num">Per person</th><th class="num">All three</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>MCO ↔ Kathmandu airfare</td><td class="num">$1,300</td><td class="num">$3,900</td><td>Book in December; rises steadily after</td></tr>
+<tr><td>Nepal Hiking Team package</td><td class="num">$1,685</td><td class="num">$5,055</td><td>$1,605 each + $240 for the extra trek day and hotel night. Includes Lukla flights, 5 Kathmandu nights, permits, guide, 2 porters, trail meals</td></tr>
+<tr><td>Insurance, heli evac to 6,000 m</td><td class="num">$200</td><td class="num">$600</td><td>Non-negotiable. NHT requires it too</td></tr>
+<tr><td>Gear — buy at home</td><td class="num">$450</td><td class="num">$1,350</td><td>NHT loans the down jacket, sleeping bag and duffel</td></tr>
+<tr><td>Tips — guide and porters</td><td class="num">$200</td><td class="num">$600</td><td>Customary and genuinely expected</td></tr>
+<tr><td>Nepal visa, 30 days</td><td class="num">$50</td><td class="num">$150</td><td>Cash USD on arrival</td></tr>
+<tr><td>On-trail extras</td><td class="num">$270</td><td class="num">$810</td><td>Water, Wi-Fi, charging, hot showers above Namche, snacks, drinks</td></tr>
+<tr class="total"><td>Total</td><td class="num">$4,155</td><td class="num">$12,465</td><td>Within your $3,500–4,500 target</td></tr>
+</tbody>
+</table>
+<p class="fine">Down from $4,400: Lukla flights ($400) and Kathmandu hotels ($130) are now inside the NHT price, which outweighs its being $285 above the old package estimate. <strong>Not in the total:</strong> helicopter reserve, about $350–400 per person if the Lukla flight is cancelled.</p>
+
+<h3>Where to cut if you need to</h3>
+<ol>
+  <li><strong>Ask Nepal Hiking Team for a group-of-three rate.</strong> Many operators discount $100–150 per person for three booking together. Simply ask before the deposit.</li>
+  <li><strong>Use NHT's loaned down jacket and sleeping bag</strong> instead of buying ($500+ each). Already assumed above.</li>
+  <li><strong>Treat your water instead of buying bottles.</strong> Bottled water is excluded and gets pricier the higher you go. Purification tablets or a SteriPen are on the gear list.</li>
+  <li><strong>Skip hot showers and Wi-Fi above Namche.</strong> They're charged per use and add up fast. NHT includes hot showers only in Phakding, Namche and Lukla. Bring a 20,000 mAh power bank instead and it pays for itself.</li>
+</ol>
+
+<h2 id="operator">Operator: Nepal Hiking Team</h2>
+<p>A Kathmandu-based company (Nayabazar 16, Kathmandu), booked direct, not through a reseller. Contact: <strong>Ganga Raj Thapa</strong>, co-founder and managing director · <a href="mailto:sales@nepalhikingteam.com">sales@nepalhikingteam.com</a> · +977-01-4389212 · <a href="https://www.nepalhikingteam.com">nepalhikingteam.com</a></p>
+<p>The quote ($1,605 per person) falls inside the $1,200–1,800 range a 12-day guided EBC trek normally costs.</p>
+
+<div class="cols">
+<div>
+<h3>Included</h3>
+<ul>
+  <li>All ground transport by private vehicle, including airport transfers</li>
+  <li><strong>Five nights in Kathmandu</strong>, 3-star hotel, breakfast included</li>
+  <li>Three meals a day plus tea and coffee on the trek, and seasonal fresh fruit</li>
+  <li>Twin-sharing teahouse rooms. Private bathrooms with hot showers in Phakding, Namche and Lukla</li>
+  <li><strong>One guide and two porters</strong> for the three of you, including their pay, food, lodging, equipment and accident insurance</li>
+  <li><strong>Round-trip Lukla flights</strong> with transfers</li>
+  <li>Loaned <strong>down jacket and sleeping bag</strong>; a duffel bag for the porters (your suitcase stays at the hotel)</li>
+  <li>Trekking map and an achievement certificate</li>
+  <li>First-aid kit <strong>with a pulse oximeter</strong></li>
+  <li>Evacuation <em>coordination</em> (the helicopter itself is paid by your insurance)</li>
+  <li>All trekking permits, government taxes and service charges</li>
+</ul>
+</div>
+<div>
+<h3>Not included</h3>
+<ul>
+  <li>Travel insurance. It must cover high-altitude trekking and helicopter evacuation</li>
+  <li>International airfare and the Nepal visa fee</li>
+  <li>Meals outside the itinerary (in Kathmandu that means lunch and dinner)</li>
+  <li><strong>Bottled water</strong>, soft drinks and other drinks</li>
+  <li>Snacks and personal expenses</li>
+  <li>Hot showers outside Phakding, Namche and Lukla</li>
+  <li>Personal trekking gear</li>
+  <li>Internet and phone calls on the trek</li>
+  <li>An extra personal porter, horses, or helicopters beyond the itinerary</li>
+  <li>Tips for guide, porters and drivers</li>
+</ul>
+</div>
+</div>
+
+<div class="box warn">
+  <h3>Ask Nepal Hiking Team before paying the deposit</h3>
+  <ol>
+    <li><strong>Is the $1,605 before or after the $240?</strong> Their "Includes" list already says five Kathmandu nights, which counts the new one. If $1,605 already covers the changes, the total is $4,815, not $5,055.</li>
+    <li><strong>Rooms for three on the trail.</strong> "One room for two trekkers" leaves one of you over. Is it a triple room, or a single supplement?</li>
+    <li><strong>Lukla airport in writing.</strong> The email says Kathmandu in May, but the cost terms say Ramechhap in peak season.</li>
+    <li><strong>The guide.</strong> Name, licence, wilderness first-aid certificate and years in the Khumbu.</li>
+    <li><strong>Communications.</strong> Does the guide carry a satellite phone or radio, and what's the written evacuation procedure?</li>
+    <li><strong>Payment terms.</strong> Deposit amount, balance due date, and cancellation and refund policy.</li>
+    <li><strong>Registration.</strong> Their Nepal Tourism Board and TAAN registration numbers.</li>
+    <li><strong>Group rate</strong> for three people booking together.</li>
+  </ol>
+</div>
+
+<h2>Permits</h2>
+<p>Your operator handles these; this is so you can check the line items.</p>
+<table>
+<thead><tr><th>Permit</th><th class="num">Fee</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Sagarmatha National Park entry</td><td class="num">NPR 3,000 + 13% VAT ≈ $28</td><td>Kathmandu or Monjo gate</td></tr>
+<tr><td>Khumbu Pasang Lhamu Rural Municipality</td><td class="num">NPR 3,000 ≈ $23</td><td>Lukla or Monjo</td></tr>
+<tr class="total"><td>Per person</td><td class="num">≈ $50</td><td>Bring passport photos</td></tr>
+</tbody>
+</table>
+<p class="fine">TIMS is not required for the Khumbu — the municipality fee replaced it. Verify current figures with your operator in April; these change.</p>
+
+<h2>Gear</h2>
+
+<div class="cols">
+<div>
+<h3>Buy at home — fit matters</h3>
+<ul>
+  <li><strong>Hiking boots</strong>, mid or high, waterproof, broken in over 50+ miles — $150–250</li>
+  <li><strong>Merino base layers</strong>, 2–3 tops and 2 bottoms — $150</li>
+  <li><strong>Merino hiking socks</strong>, 4–5 pairs, plus 2 liner pairs — $70</li>
+  <li><strong>Trekking pants</strong>, 2 pairs, quick-dry — $100</li>
+  <li><strong>Fleece or light puffy midlayer</strong> — $70</li>
+  <li><strong>Rain shell and rain pants</strong> — $120</li>
+  <li><strong>Warm hat, sun hat, buff, glove liners, insulated gloves</strong> — $80</li>
+  <li><strong>Sunglasses, category 3–4</strong> — glacier-grade, non-negotiable at altitude — $50</li>
+  <li><strong>Headlamp</strong> plus spare batteries — Kala Patthar is a pre-dawn climb — $35</li>
+  <li><strong>Two 1 L bottles</strong> plus purification tablets or a SteriPen — $60</li>
+  <li><strong>Daypack, 30–35 L</strong>, with rain cover — $100</li>
+  <li><strong>Trekking poles</strong> — save your knees on the descent — $60</li>
+  <li><strong>20,000 mAh power bank</strong> — $40</li>
+  <li><strong>Blister kit</strong> — moleskin, leukotape, scissors — $25</li>
+</ul>
+</div>
+<div>
+<h3>Loaned by Nepal Hiking Team</h3>
+<ul>
+  <li><strong>Down jacket</strong></li>
+  <li><strong>Sleeping bag</strong>. Ask what it's rated to: you want −15 to −20°C for Gorak Shep</li>
+  <li><strong>Duffel bag</strong> for the porters. Your suitcase stays at the hotel</li>
+</ul>
+<p class="fine">You collect these at the May 12 briefing. Try them on properly: a borrowed jacket that doesn't close is worthless at Gorak Shep. If anything doesn't fit, Thamel's rental shops are nearby at $1–2/day.</p>
+
+<h3>Rent in Thamel if wanted — $1–2/day</h3>
+<ul>
+  <li><strong>Trekking poles</strong>, if you'd rather not fly with them</li>
+  <li><strong>Down booties</strong>, nice for cold evenings</li>
+</ul>
+
+<h3>Leave at home</h3>
+<ul>
+  <li>Cotton anything, and jeans</li>
+  <li>More than three days of clothing</li>
+  <li>Heavy camera bodies and lenses</li>
+  <li>A hair dryer, and anything that needs an outlet</li>
+</ul>
+</div>
+</div>
+
+<h3>Medical kit — split across three packs</h3>
+<p>Prescriptions to discuss at the January doctor's visit: <strong>acetazolamide (Diamox)</strong> for altitude, and <strong>azithromycin</strong> for traveller's diarrhea. Over the counter: ibuprofen, loperamide, oral rehydration salts, throat lozenges (the dry cough at altitude is near-universal), SPF 50 sunscreen, SPF lip balm, blister supplies, and a small roll of duct tape. A fingertip pulse oximeter is about $25 and worth carrying — it turns "I feel off" into a number the three of you can discuss.</p>
+
+<h2>Altitude: the rules that keep you safe</h2>
+<ul>
+  <li><strong>Sleeping altitude gain above 3,000 m: about 500 m per day maximum.</strong> This itinerary keeps to that, apart from Tengboche → Dingboche at +550 m, which is followed directly by an acclimatization day. Climb high during the day, sleep low.</li>
+  <li><strong>Drink 3–4 litres a day.</strong> Dehydration mimics and worsens altitude sickness. You'll feel thirsty less than you need to be.</li>
+  <li><strong>No alcohol above Namche.</strong> Save the celebration for Kathmandu, where it'll taste better anyway.</li>
+  <li><strong>Walk slowly enough to hold a conversation.</strong> If you can't, you're going too fast. Guides set a pace that feels absurdly slow on day one and exactly right on day eight.</li>
+  <li><strong>Know the escalation.</strong> Mild AMS is headache, nausea, poor sleep, loss of appetite — common and manageable with rest. But confusion, loss of coordination, breathlessness at rest, or a wet cough are <strong>HACE or HAPE</strong>, and they are emergencies. The treatment is immediate descent. Not in the morning — then.</li>
+  <li><strong>Agree the rule in advance:</strong> if one person has to turn back, how does the group handle it? Decide this at home, calmly, not at 5,000 m. Most operators can assign a porter or assistant guide to descend with one person while the others continue.</li>
+</ul>
+
+<h2>Before you commit money, verify these four</h2>
+<ol>
+  <li><strong>Which airport serves your May 13 Lukla flight.</strong> NHT expects Kathmandu. Get it in writing in April, because your date sits at the edge of the diversion window.</li>
+  <li><strong>Whether NHT's $1,605 already includes the $240 in changes.</strong> That's an $80 per person swing. (Lukla flights are confirmed included.)</li>
+  <li><strong>Current permit fees and guide requirements.</strong> Nepal adjusted trekking rules in March 2026 and may again before May 2027.</li>
+  <li><strong>Insurance wording</strong> — that it names trekking to 6,000 m and helicopter evacuation explicitly, not just "adventure sports."</li>
+</ol>
+<p class="fine">Most published guidance on Lukla flights, permits, and prices comes from operator blogs rather than official sources, and they contradict each other on details. Treat the numbers here as planning figures, and let your operator confirm the specifics in April.</p>
+
+<footer>
+  Built 2026-12-06 · updated 2026-12-23 with Nepal Hiking Team's itinerary · for Larbi, Adam and Norah · Everest Base Camp, May 2027<br>
+  Figures are planning estimates. Confirm permits, flights and prices with a licensed Nepali operator before booking.
+</footer>
+
+</div>
+<script>
+(function(){
+  var K='ebc2027.checklist';
+  var saved={};
+  try{ saved=JSON.parse(localStorage.getItem(K)||'{}'); }catch(e){ saved={}; }
+  var boxes=document.querySelectorAll('#cp input[type=checkbox]');
+  Array.prototype.forEach.call(boxes,function(b){
+    if(saved[b.id]) b.checked=true;
+    b.addEventListener('change',function(){
+      saved[b.id]=b.checked;
+      try{ localStorage.setItem(K,JSON.stringify(saved)); }catch(e){}
+    });
+  });
+})();
+</script>
+</body>
+</html>
