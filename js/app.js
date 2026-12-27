@@ -1061,8 +1061,10 @@
       const d = x.data || {}; e = e || {};
       const v = (a, b) => esc(e[a] != null && e[a] !== '' ? e[a] : (b == null ? '' : b));
       if (d.metric === 'session') return `<label><small>Min</small><input type="number" min="0" data-f="minutes" value="${v('minutes')}"></label>
-        <label><small>km</small><input type="number" min="0" step="0.1" data-f="km" value="${v('km')}"></label>
-        <label><small>Climb m</small><input type="number" min="0" data-f="gain" value="${v('gain')}"></label>
+        <label><small>Speed mph</small><input type="number" min="0" step="0.1" data-f="mph" value="${v('mph')}"></label>
+        <label><small>Incline %</small><input type="number" min="0" max="40" step="0.5" data-f="incline" value="${v('incline')}"></label>
+        <label><small>km</small><input type="number" min="0" step="0.01" data-f="km" value="${v('km')}"${e.mph ? ' class="auto"' : ''}></label>
+        <label><small>Climb m</small><input type="number" min="0" data-f="gain" value="${v('gain')}"${e.incline ? ' class="auto"' : ''}></label>
         <label><small>Pack lb</small><input type="number" min="0" data-f="pack" value="${v('pack')}"></label>`;
       if (d.metric === 'hold') return `<label><small>Sets</small><input type="number" min="0" data-f="sets" value="${v('sets', d.sets || 3)}"></label>
         <label><small>Hold s</small><input type="number" min="0" data-f="secs" value="${v('secs', d.lo || '')}"></label>`;
@@ -1083,7 +1085,7 @@
       <h3>${isNew ? 'Log a training session' : 'Edit this session'}</h3>
       <div class="row2"><label>Who<select name="owner">${PEOPLE.map((pp) => `<option ${(it.owner || S.me) === pp ? 'selected' : ''}>${pp}</option>`).join('')}</select></label>
         <label>Date<input type="date" name="due" value="${esc(it.due || isoD(todayUTC()))}"></label></div>
-      ${all.length ? `<div class="exsel-h"><b>What did you do?</b><span class="muted tiny">Tick what you did — the totals fill in for you</span></div>
+      ${all.length ? `<div class="exsel-h"><b>What did you do?</b><span class="muted tiny">Tick what you did — the totals fill in for you. On a treadmill, give speed and incline and the km and climb work themselves out; or type your own.</span></div>
       <div class="exsel">${groups}</div>` : `<p class="muted">No exercises in the regimen yet. <a href="#/training/regimen">Add some first</a>, or just fill in the totals below.</p>`}
       <div class="row4"><label>Total time (min)<input name="minutes" type="number" min="0" value="${esc(data.minutes || '')}"></label>
         <label>Distance (km)<input name="km" type="number" min="0" step="0.1" value="${esc(data.km || '')}"></label>
@@ -1112,7 +1114,26 @@
       $$('.exp', f).forEach((row) => {
         const cb = $('input[type=checkbox]', row);
         cb.onchange = () => { row.classList.toggle('on', cb.checked); retotal(); };
-        $$('[data-f]', row).forEach((i) => (i.oninput = () => { if (!cb.checked) { cb.checked = true; row.classList.add('on'); } retotal(); }));
+        // Speed and incline work out distance and climb. Typing your own km or
+        // climb takes over from the sum; clearing the box hands it back.
+        const F = (n) => $(`[data-f="${n}"]`, row);
+        const auto = () => {
+          const km = F('km'), gain = F('gain'), mph = num(F('mph') && F('mph').value), inc = num(F('incline') && F('incline').value), min = num(F('minutes') && F('minutes').value);
+          if (!km) return;
+          if (km.classList.contains('auto') || km.value === '') {
+            const k = mph && min ? Math.round(mph * 1.609344 * min / 60 * 100) / 100 : null;
+            km.value = k || ''; km.classList.toggle('auto', !!k);
+          }
+          if (gain.classList.contains('auto') || gain.value === '') {
+            const d = num(km.value), g = d && inc ? Math.round(d * 1000 * inc / Math.sqrt(1e4 + inc * inc)) : null;
+            gain.value = g || ''; gain.classList.toggle('auto', !!g);
+          }
+        };
+        $$('[data-f]', row).forEach((i) => (i.oninput = () => {
+          if (!cb.checked) { cb.checked = true; row.classList.add('on'); }
+          if (i.dataset.f === 'km' || i.dataset.f === 'gain') i.classList.remove('auto');
+          auto(); retotal();
+        }));
       });
       $$('[data-all]', f).forEach((b) => (b.onclick = () => {
         const rows = $$(`.exp[data-group="${b.dataset.all}"]`, f), on = rows.some((r) => !r.classList.contains('on'));
@@ -1259,11 +1280,13 @@
       <div class="brand big"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M1 27 L14 8 L20 16 L26 6 L39 27 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M23 10.5 L26 6 L29 10.5" fill="currentColor"/></svg><span><b>EBC Trek 2027</b><small>Larbi · Adam · Norah</small></span></div>
       <p class="muted">Who's planning?</p>
       <div class="whos">${members.map((m) => `<label class="whoopt" style="--c:${COLORS[m] || '#8b929c'}"><input type="radio" name="m" value="${esc(m)}" ${m === last ? 'checked' : ''} required>${avatar(m)}<span>${esc(m)}</span></label>`).join('')}</div>
-      <label>Family password<input type="password" name="pw" required autocomplete="current-password" placeholder="${DEMO ? 'demo' : ''}"></label>
+      <label>Family password<span class="pwbox"><input type="password" name="pw" required autocomplete="current-password" placeholder="${DEMO ? 'demo' : ''}"><button type="button" class="eye" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></span></label>
       ${msg ? `<p class="err">${esc(msg)}</p>` : ''}<button class="btn wide">Sign in</button>
       ${DEMO ? '<p class="muted tiny">Demo mode: the password is "demo" and data stays in this browser.</p>' : ''}
     </form></div>`;
     const f = $('.login-card');
+    const eye = $('.eye', f); eye.onclick = () => { const show = f.pw.type === 'password'; f.pw.type = show ? 'text' : 'password';
+      eye.classList.toggle('on', show); eye.title = eye.ariaLabel = show ? 'Hide password' : 'Show password'; f.pw.focus(); };
     f.onsubmit = async (e) => { e.preventDefault(); const btn = $('button', f); btn.disabled = true; btn.textContent = 'Signing in…';
       try { const r = await api.rpc('ebc_login', { p_member: f.m.value, p_password: f.pw.value }); token = r.token; localStorage.setItem('ebc.token', token); localStorage.setItem('ebc.lastMember', f.m.value); await boot(); }
       catch (err) { loginScreen(/bad_login/.test(err.message) ? 'Wrong password. Try again.' : 'Couldn\'t sign in: ' + err.message); } };
