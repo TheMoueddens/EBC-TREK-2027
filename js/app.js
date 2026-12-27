@@ -357,19 +357,19 @@
     </div>
     <h3 class="sec">The route at a glance</h3>
     <div class="card">${profileSVG(null)}</div>
-    <div class="tiles">${[['itinerary', 'Itinerary', 'park', '17 days in Nepal, every stop explained'], ['flights', 'Flights', 'luklaRunway', 'Booked: Miami · Kathmandu · Delhi'], ['operator', 'Nepal Hiking Team', 'tengboche', 'What\'s included, open questions'], ['training', 'Training', 'thukla', 'Adam\'s program and the log'], ['packing', 'Packing', 'lodgeStreet', 'Norah\'s lists, per person'], ['medical', 'Medical', 'pheriche', 'Altitude, meds, vaccines']].map(([k, t2, im, d]) => `<a class="tile" href="#/${k}" style="--img:url('${IMG[im].src}')"><b>${t2}</b><span>${d}</span></a>`).join('')}</div>`;
+    <div class="tiles">${[['itinerary', 'Itinerary', 'park', 'Nepal and Delhi, every stop explained'], ['flights', 'Flights', 'luklaRunway', 'Booked: Miami · Kathmandu · Delhi'], ['operator', 'Nepal Hiking Team', 'tengboche', 'What\'s included, open questions'], ['training', 'Training', 'thukla', 'Adam\'s program and the log'], ['packing', 'Packing', 'lodgeStreet', 'Norah\'s lists, per person'], ['medical', 'Medical', 'pheriche', 'Altitude, meds, vaccines']].map(([k, t2, im, d]) => `<a class="tile" href="#/${k}" style="--img:url('${IMG[im].src}')"><b>${t2}</b><span>${d}</span></a>`).join('')}</div>`;
   };
 
   function profileSVG(active) {
     const W = 1000, H = 260, P = { l: 46, r: 18, t: 22, b: 34 };
-    const n = DAYS.length, minA = 1000, maxA = 6000;
+    const n = DAYS.length, minA = 0, maxA = 6000;
     const x = (i) => P.l + (i) * (W - P.l - P.r) / (n - 1);
     const y = (a) => P.t + (1 - (a - minA) / (maxA - minA)) * (H - P.t - P.b);
     const pts = DAYS.map((d, i) => [x(i), y(d.alt)]);
     const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
     const area = path + ` L${x(n - 1)} ${H - P.b} L${x(0)} ${H - P.b} Z`;
     const peaks = [[4, 3880, 'Everest View', 'middle', 0], [7, 5083, 'Nagarjun', 'middle', 0], [9, 5364, 'Base Camp', 'end', -8], [10, 5545, 'Kala Patthar', 'start', 8]];
-    const grid = [2000, 3000, 4000, 5000].map((a) => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(a)}" y2="${y(a)}" class="g${a === 3000 ? ' g3' : ''}"/><text x="${P.l - 8}" y="${y(a) + 4}" class="ax" text-anchor="end">${a / 1000}k</text>`).join('');
+    const grid = [1000, 2000, 3000, 4000, 5000].map((a) => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(a)}" y2="${y(a)}" class="g${a === 3000 ? ' g3' : ''}"/><text x="${P.l - 8}" y="${y(a) + 4}" class="ax" text-anchor="end">${a / 1000}k</text>`).join('');
     const t = trip();
     return `<svg class="profile" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sleeping altitude by day">
       <defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6eaedf" stop-opacity=".45"/><stop offset="1" stop-color="#6eaedf" stop-opacity="0"/></linearGradient></defs>
@@ -383,13 +383,13 @@
   pages.itinerary = (dayN) => {
     const t = trip();
     if (dayN) return dayPage(Number(dayN));
-    return pageHead('itinerary', `Nepal Hiking Team's private extended itinerary: ${DAYS.length} days in Nepal, 12 on the trail, then Delhi. Click any day or any point on the profile.`) + `
+    return pageHead('itinerary', `Nepal Hiking Team's private extended itinerary: ${DAYS.filter((d) => !d.delhi).length + 1} days in Nepal, 12 on the trail, then 3 nights in Delhi. Click any day or any point on the profile.`) + `
       <div class="card">${profileSVG(null)}<p class="muted center">Sleeping altitude by day. Peaks show the day's highest point.</p></div>
       <div class="daygrid">${DAYS.map((d) => { const notes = items((i) => i.section === 'day:' + d.n).length;
         return `<a class="dcard ${d.tag}" href="#/itinerary/${d.n}"><div class="dimg" style="background-image:url('${IMG[d.hero].src}')"><span class="dn">Day ${d.n}</span>${tagBadge(d.tag)}</div>
         <div class="db"><small>${t.day(d.n)}</small><b>${esc(d.title)}</b><div class="dm">${d.alt ? `<span>Sleep ${fmtNum(d.alt)} m</span>` : ''}${d.km ? `<span>${d.km} km</span>` : ''}${d.hrs ? `<span>${d.hrs} h</span>` : ''}${notes ? `<span class="nt">✎ ${notes}</span>` : ''}</div></div></a>`; }).join('')}</div>`;
   };
-  const tagBadge = (tag) => ({ big: '<span class="tg big">Big day</span>', accl: '<span class="tg accl">Acclimatize</span>', rest: '<span class="tg accl">Rest</span>', buffer: '<span class="tg buf">Reserve</span>', new: '<span class="tg new">New · slower</span>' }[tag] || '');
+  const tagBadge = (tag) => ({ big: '<span class="tg big">Big day</span>', accl: '<span class="tg accl">Acclimatize</span>', rest: '<span class="tg accl">Rest</span>', buffer: '<span class="tg buf">Reserve</span>', new: '<span class="tg new">New · slower</span>', delhi: '<span class="tg delhi">Delhi</span>' }[tag] || '');
 
   function dayPage(n) {
     const d = DAYS.find((x) => x.n === n); if (!d) return '<p>Unknown day.</p>';
@@ -418,7 +418,7 @@
     <div class="daycols">
       <div>
         <section class="card"><h4>The day</h4><p class="lead">${esc(d.story)}</p>
-          <blockquote><small>Nepal Hiking Team's description</small>${esc(d.nht)}</blockquote></section>
+          ${d.nht ? `<blockquote><small>Nepal Hiking Team's description</small>${esc(d.nht)}</blockquote>` : ''}</section>
         ${d.tips.length ? `<section class="card"><h4>Tips for today</h4><ul class="ticks">${d.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
         ${gallery.length ? `<section class="card"><h4>Photos</h4><div class="gal">${gallery.map((g, i) => `<img src="${esc(g.src)}" data-gal="${i}" alt="${esc(g.caption)}" loading="lazy">`).join('')}</div><p class="muted tiny">Photos from Wikimedia Commons. Click to enlarge and see credits.</p></section>` : ''}
       </div>
@@ -500,16 +500,10 @@
         ${l.note ? `<div class="lg-note">${esc(l.note)}</div>` : ''}</div>${l.layover ? '' : ''}`;
     const group = (k, title, sub) => { const ls = T.legs.filter((l) => l.leg === k);
       return `<div class="card trip-g"><h4>${title}</h4><p class="muted tiny">${sub}</p>${ls.map((l, i) => (i && l.layover ? `<div class="lay">Change planes · ${esc(l.layover)}</div>` : '') + leg(l)).join('')}</div>`; };
-    const st = T.stay;
     return `<h3 class="sec">Our trip, booked</h3>
       <div class="booked">
         ${group('out', 'Miami → Kathmandu', 'Turkish Airlines, through Istanbul · 21h 50m door to door')}
         ${group('mid', 'Kathmandu → Delhi', 'IndiGo, one way · the day after our last Kathmandu night')}
-        <div class="card trip-g stay"><h4>Delhi: ${esc(st.name)}</h4><p class="muted tiny">${esc(st.area)}</p>
-          <div class="leg"><div class="lg-rt"><div><b>${d(st.in)}</b><span>Check in</span><small>from the 12:40 landing</small></div>
-            <div class="lg-line"><small>${st.nights} nights</small><i></i><small>2½ days in Delhi</small></div>
-            <div><b>${d(st.out)}</b><span>Leave 03:00</span><small>for the 06:20 flight</small></div></div></div>
-          <p class="tiny"><a href="${esc(st.url)}" target="_blank" rel="noopener">Hotel site ↗</a> · <a href="${esc(st.map)}" target="_blank" rel="noopener">Map ↗</a></p></div>
         ${group('home', 'Delhi → Miami', 'Turkish Airlines, through Istanbul · 23h 45m, home the same evening')}
       </div>
       <div class="card fare"><div><small>Changes</small><b>${esc(T.fare.change)}</b></div><div><small>Refunds</small><b>${esc(T.fare.refund)}</b></div><div><small>Bags</small><b>${esc(T.fare.bags)}</b></div></div>`;
