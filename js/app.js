@@ -3,7 +3,7 @@
   'use strict';
   const CFG = window.EBC_CONFIG || {};
   const DEMO = !CFG.url || /[?&]demo\b/.test(location.search);
-  const { img: IMG, places: PLACES, days: DAYS, glossary: GLOSSARY } = window.EBC;
+  const { img: IMG, places: PLACES, days: DAYS, glossary: GLOSSARY, travel: TRAVEL } = window.EBC;
   const GUIDE = window.EBC_GUIDES;
   const PEOPLE = ['Larbi', 'Adam', 'Norah'];
   const COLORS = { Larbi: '#6eaedf', Adam: '#62c79b', Norah: '#e48fc6' };
@@ -38,7 +38,7 @@
     const day = (n, noDow) => fmtD(addD(d1, n - 1), noDow ? null : null);
     const leave = addD(d1, -2);
     return {
-      d1, leave: fmtD(leave), leaveD: leave, home: addD(d1, 17),
+      d1, leave: fmtD(leave), leaveD: leave, home: addD(d1, 19), homeDay: fmtD(addD(d1, 19)), nepal: DAYS.length,
       date: (n) => addD(d1, n - 1),
       day: (n) => fmtD(addD(d1, n - 1)),
       gf: (from) => 'https://www.google.com/travel/flights?q=' + encodeURIComponent(`Flights from ${from} to KTM on ${isoD(leave)} through ${isoD(addD(d1, 17))} for 3 adults`),
@@ -333,15 +333,16 @@
       <div class="hero-in">
         <div class="crumb">Everest Base Camp · Khumbu, Nepal</div>
         <h1>Larbi, Adam &amp; Norah<br><span>to Everest Base Camp</span></h1>
-        <div class="count"><b>${left > 0 ? left : 0}</b><span>days until we leave<br>${esc(t.leave)}, Orlando</span></div>
+        <div class="count"><b>${left > 0 ? left : 0}</b><span>days until we leave<br>${esc(t.leave)}, Miami</span></div>
       </div>
     </header>
     <div class="facts">
-      <div><small>Leave Orlando</small><b>${t.leave}</b></div>
-      <div><small>Land Kathmandu</small><b>${t.day(1)}</b></div>
+      <div><small>Leave Miami</small><b>${t.leave}</b><em>22:30 · TK78</em></div>
+      <div><small>Land Kathmandu</small><b>${t.day(1)}</b><em>06:05</em></div>
       <div><small>Base Camp</small><b>${t.day(10)}</b><em>5,364 m</em></div>
       <div><small>Kala Patthar</small><b>${t.day(11)}</b><em>5,545 m · high point</em></div>
-      <div><small>Fly home</small><b>${t.day(18)}</b></div>
+      <div><small>Delhi</small><b>${t.day(17)}</b><em>Hyatt Regency · 3 nights</em></div>
+      <div><small>Home to Miami</small><b>${t.homeDay}</b><em>20:35</em></div>
       <div><small>Budget</small><b>${money(budgetTotal())}</b><em>per person</em></div>
     </div>
     <div class="grid3 roles">${PEOPLE.map((p) => { const mine = open.filter((i) => i.owner === p); const nx = mine.filter((i) => i.due).sort((a, b) => a.due.localeCompare(b.due))[0];
@@ -356,7 +357,7 @@
     </div>
     <h3 class="sec">The route at a glance</h3>
     <div class="card">${profileSVG(null)}</div>
-    <div class="tiles">${[['itinerary', 'Itinerary', 'park', '18 days, every stop explained'], ['flights', 'Flights', 'luklaRunway', 'Routes, dates, compare options'], ['operator', 'Nepal Hiking Team', 'tengboche', 'What\'s included, open questions'], ['training', 'Training', 'thukla', 'Adam\'s program and the log'], ['packing', 'Packing', 'lodgeStreet', 'Norah\'s lists, per person'], ['medical', 'Medical', 'pheriche', 'Altitude, meds, vaccines']].map(([k, t2, im, d]) => `<a class="tile" href="#/${k}" style="--img:url('${IMG[im].src}')"><b>${t2}</b><span>${d}</span></a>`).join('')}</div>`;
+    <div class="tiles">${[['itinerary', 'Itinerary', 'park', '17 days in Nepal, every stop explained'], ['flights', 'Flights', 'luklaRunway', 'Booked: Miami · Kathmandu · Delhi'], ['operator', 'Nepal Hiking Team', 'tengboche', 'What\'s included, open questions'], ['training', 'Training', 'thukla', 'Adam\'s program and the log'], ['packing', 'Packing', 'lodgeStreet', 'Norah\'s lists, per person'], ['medical', 'Medical', 'pheriche', 'Altitude, meds, vaccines']].map(([k, t2, im, d]) => `<a class="tile" href="#/${k}" style="--img:url('${IMG[im].src}')"><b>${t2}</b><span>${d}</span></a>`).join('')}</div>`;
   };
 
   function profileSVG(active) {
@@ -382,7 +383,7 @@
   pages.itinerary = (dayN) => {
     const t = trip();
     if (dayN) return dayPage(Number(dayN));
-    return pageHead('itinerary', `Nepal Hiking Team's private extended itinerary: 18 days in Nepal, 12 on the trail. Click any day or any point on the profile.`) + `
+    return pageHead('itinerary', `Nepal Hiking Team's private extended itinerary: ${DAYS.length} days in Nepal, 12 on the trail, then Delhi. Click any day or any point on the profile.`) + `
       <div class="card">${profileSVG(null)}<p class="muted center">Sleeping altitude by day. Peaks show the day's highest point.</p></div>
       <div class="daygrid">${DAYS.map((d) => { const notes = items((i) => i.section === 'day:' + d.n).length;
         return `<a class="dcard ${d.tag}" href="#/itinerary/${d.n}"><div class="dimg" style="background-image:url('${IMG[d.hero].src}')"><span class="dn">Day ${d.n}</span>${tagBadge(d.tag)}</div>
@@ -393,7 +394,7 @@
   function dayPage(n) {
     const d = DAYS.find((x) => x.n === n); if (!d) return '<p>Unknown day.</p>';
     const t = trip(); const prev = DAYS.find((x) => x.n === n - 1), next = DAYS.find((x) => x.n === n + 1);
-    const prevAlt = prev ? prev.alt : 1400, delta = d.alt - prevAlt;
+    const prevAlt = prev ? prev.alt : 1400, sAlt = d.sleepAlt || d.alt, delta = sAlt - prevAlt;
     const pl = d.route.map((k) => Object.assign({ key: k }, PLACES[k])).filter((p) => p.name);
     const gallery = []; pl.forEach((p) => (p.img || []).forEach((k) => { if (IMG[k] && !gallery.some((g) => g.src === IMG[k].src)) gallery.push(Object.assign({ caption: p.name }, IMG[k])); }));
     window._gallery = gallery;
@@ -401,11 +402,11 @@
     return `
     <header class="dayhero" style="--img:url('${IMG[d.hero].src}')">
       <div class="dh-in">
-        <div class="crumb"><a href="#/itinerary">Itinerary</a> · Day ${d.n} of 18 ${tagBadge(d.tag)}</div>
+        <div class="crumb"><a href="#/itinerary">Itinerary</a> · Day ${d.n} of ${DAYS.length} ${tagBadge(d.tag)}</div>
         <h1>${esc(d.title)}</h1><p class="date">${t.day(d.n)}</p>
         <div class="stats">
-          ${d.alt ? `<div><small>Sleep at</small><b>${fmtNum(d.alt)} m</b><em>${fmtNum(Math.round(d.alt * 3.28084))} ft · ${esc(d.sleep)}</em></div>` : ''}
-          ${n > 1 && d.alt ? `<div><small>vs last night</small><b>${delta > 0 ? '+' : ''}${fmtNum(delta)} m</b><em>${delta > 450 ? 'big gain' : delta < -400 ? 'big descent' : delta === 0 ? 'same height' : ''}</em></div>` : ''}
+          ${sAlt ? `<div><small>Sleep at</small><b>${fmtNum(sAlt)} m</b><em>${fmtNum(Math.round(sAlt * 3.28084))} ft · ${esc(d.sleep)}</em></div>` : ''}
+          ${n > 1 && sAlt ? `<div><small>vs last night</small><b>${delta > 0 ? '+' : ''}${fmtNum(delta)} m</b><em>${delta > 450 ? 'big gain' : delta < -400 ? 'big descent' : delta === 0 ? 'same height' : ''}</em></div>` : ''}
           ${d.km ? `<div><small>Distance</small><b>${d.km} km</b><em>${(d.km * 0.621).toFixed(1)} mi</em></div>` : ''}
           ${d.hrs ? `<div><small>Walking</small><b>${d.hrs} h</b></div>` : ''}
           <div><small>Meals</small><b class="sm">${meals}</b></div>
@@ -476,16 +477,43 @@
   pages.flights = () => {
     const t = trip();
     const opts = items((i) => i.section === 'flights' && i.kind === 'flight').sort((a, b) => (a.data.price || 9e9) - (b.data.price || 9e9));
-    return pageHead('flights', `Leave ${t.leave} · land ${t.day(1)} · fly home ${t.day(18)}`, 'Larbi') + GUIDE.flights(t) + `
-      <div class="pinhead"><h3>Flight options we've found</h3><button class="btn sm" data-new-flight>+ Add an option</button></div>
+    return pageHead('flights', `Booked. Leave Miami ${t.leave} · land Kathmandu ${t.day(1)} · Delhi ${t.day(17)} · home ${t.homeDay}`, 'Larbi') + bookedTrip() + GUIDE.flights(t) + `
+      <div class="pinhead"><h3>Options we compared</h3><button class="btn sm" data-new-flight>+ Add an option</button></div>
       <div class="card"><table class="tbl flights"><thead><tr><th></th><th>Airline</th><th>From</th><th>Outbound</th><th>Return</th><th>Stops</th><th>Time</th><th class="r">Per person</th><th class="r">×3</th><th></th></tr></thead><tbody>
       ${opts.map((o) => `<tr data-id="${o.id}" class="${o.data.chosen ? 'chosen' : ''}"><td><button class="star${o.data.chosen ? ' on' : ''}" data-choose title="Mark as our pick">★</button></td>
         <td><b>${esc(o.data.airline || o.title || '')}</b>${o.body ? `<div class="muted tiny">${esc(o.body)}</div>` : ''}</td><td>${esc(o.data.from || '')}</td><td class="tiny">${esc(o.data.out || '')}</td><td class="tiny">${esc(o.data.ret || '')}</td>
         <td>${esc(o.data.stops || '')}</td><td>${esc(o.data.duration || '')}</td><td class="r">${o.data.price ? money(o.data.price) : '—'}</td><td class="r">${o.data.price ? money(o.data.price * 3) : '—'}</td>
-        <td class="r">${o.url ? `<a href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">Book ↗</a>` : ''} <button class="icon" data-edit>✎</button> <span class="muted tiny">${esc(o.created_by || '')}</span></td></tr>`).join('') || '<tr><td colspan="10" class="muted">No options saved yet. Search with the buttons above, then add the good ones here to compare.</td></tr>'}
+        <td class="r">${o.url ? `<a href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">Book ↗</a>` : ''} <button class="icon" data-edit>✎</button> <span class="muted tiny">${esc(o.created_by || '')}</span></td></tr>`).join('') || '<tr><td colspan="10" class="muted">Nothing saved here. The flights above are booked.</td></tr>'}
       </tbody></table></div>
       <section class="card">${pinboard('flights')}</section>`;
   };
+
+  // ── what we booked: the flights in order, with the Delhi hotel in between ──
+  function bookedTrip() {
+    const T = TRAVEL; if (!T) return '';
+    const d = (iso) => fmtD(parseD(iso));
+    const leg = (l) => `<div class="leg">
+        <div class="lg-when"><b>${d(l.date)}</b><small>${esc(l.airline)} · ${esc(l.flight)}</small></div>
+        <div class="lg-rt"><div><b>${esc(l.dep)}</b><span>${esc(l.from)}</span><small>${esc(l.fromCity)}</small></div>
+          <div class="lg-line"><small>${esc(l.dur)}</small><i></i><small>${esc(l.plane)}</small></div>
+          <div><b>${esc(l.arr)}</b><span>${esc(l.to)}</span><small>${esc(l.toCity)}${l.arrDate !== l.date ? ' · ' + d(l.arrDate) : ''}</small></div></div>
+        ${l.note ? `<div class="lg-note">${esc(l.note)}</div>` : ''}</div>${l.layover ? '' : ''}`;
+    const group = (k, title, sub) => { const ls = T.legs.filter((l) => l.leg === k);
+      return `<div class="card trip-g"><h4>${title}</h4><p class="muted tiny">${sub}</p>${ls.map((l, i) => (i && l.layover ? `<div class="lay">Change planes · ${esc(l.layover)}</div>` : '') + leg(l)).join('')}</div>`; };
+    const st = T.stay;
+    return `<h3 class="sec">Our trip, booked</h3>
+      <div class="booked">
+        ${group('out', 'Miami → Kathmandu', 'Turkish Airlines, through Istanbul · 21h 50m door to door')}
+        ${group('mid', 'Kathmandu → Delhi', 'IndiGo, one way · the day after our last Kathmandu night')}
+        <div class="card trip-g stay"><h4>Delhi: ${esc(st.name)}</h4><p class="muted tiny">${esc(st.area)}</p>
+          <div class="leg"><div class="lg-rt"><div><b>${d(st.in)}</b><span>Check in</span><small>from the 12:40 landing</small></div>
+            <div class="lg-line"><small>${st.nights} nights</small><i></i><small>2½ days in Delhi</small></div>
+            <div><b>${d(st.out)}</b><span>Leave 03:00</span><small>for the 06:20 flight</small></div></div></div>
+          <p class="tiny"><a href="${esc(st.url)}" target="_blank" rel="noopener">Hotel site ↗</a> · <a href="${esc(st.map)}" target="_blank" rel="noopener">Map ↗</a></p></div>
+        ${group('home', 'Delhi → Miami', 'Turkish Airlines, through Istanbul · 23h 45m, home the same evening')}
+      </div>
+      <div class="card fare"><div><small>Changes</small><b>${esc(T.fare.change)}</b></div><div><small>Refunds</small><b>${esc(T.fare.refund)}</b></div><div><small>Bags</small><b>${esc(T.fare.bags)}</b></div></div>`;
+  }
 
   pages.operator = () => pageHead('operator', 'Nepal Hiking Team · private extended Everest Base Camp trek', 'Larbi') + GUIDE.operator(trip()) + `<h3 class="sec">Open questions and notes</h3>` + listsBlock('operator') + `<section class="card">${pinboard('operator', 'Emails, documents & links')}</section>`;
 
@@ -1194,7 +1222,7 @@
     return pageHead('settings', `Signed in as ${esc(S.me)}${DEMO ? ' (demo mode: data stays in this browser)' : ''}.`) + `
       <div class="grid2">
         <form class="card form" data-setdate><h4>Trip dates</h4><label>Day 1: land in Kathmandu<input type="date" name="d1" value="${isoD(t.d1)}"></label>
-          <p class="muted">Leave Orlando <b>${t.leave}</b> · Base Camp <b>${t.day(10)}</b> · fly home <b>${t.day(18)}</b>. Every date on the site follows this one.</p><button class="btn">Save date</button></form>
+          <p class="muted">Leave Miami <b>${t.leave}</b> · Base Camp <b>${t.day(10)}</b> · Delhi <b>${t.day(17)}</b> · home <b>${t.homeDay}</b>. Every date on the site follows this one.</p><button class="btn">Save date</button></form>
         <form class="card form" data-setpw><h4>Change the shared password</h4><label>Current password<input type="password" name="old" required autocomplete="current-password"></label>
           <label>New password (8+ characters)<input type="password" name="new" required minlength="8" autocomplete="new-password"></label><p class="muted">Everyone else will be signed out and needs the new password.</p><button class="btn">Change password</button></form>
       </div>
@@ -1322,7 +1350,7 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && token && S.me) refresh(true); });
   document.addEventListener('keydown', (e) => {
     if (route.page !== 'itinerary' || !route.arg || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName) || $('#modal.show') || $('#lightbox.show')) return;
-    const n = Number(route.arg); if (e.key === 'ArrowRight' && n < 18) location.hash = '#/itinerary/' + (n + 1); if (e.key === 'ArrowLeft' && n > 1) location.hash = '#/itinerary/' + (n - 1);
+    const n = Number(route.arg); if (e.key === 'ArrowRight' && n < DAYS.length) location.hash = '#/itinerary/' + (n + 1); if (e.key === 'ArrowLeft' && n > 1) location.hash = '#/itinerary/' + (n - 1);
   });
   boot();
 })();

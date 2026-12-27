@@ -4,40 +4,34 @@
 
   g.flights = (t) => `
     <div class="callout warn">
-      <h4>Why the dates moved</h4>
-      <p>Sunday May 9, 2027 is <strong>Mother's Day</strong>, so you leave Monday instead. Everything shifts one day later and the itinerary stays the same: leave <strong>${t.leave}</strong>, land <strong>${t.day(1)}</strong> (that's the +2 on flight listings), fly home <strong>${t.day(18)}</strong>. Change the Day 1 date in Settings and every date on the site updates.</p>
+      <h4>One reserve day left, not two</h4>
+      <p>The Delhi flight leaves Kathmandu on <strong>${t.day(17)}</strong>, which was NHT's second spare day. If the Lukla flight is late, <strong>${t.day(16, true)}</strong> is the only cushion. If Lukla is stuck for more than a day, use the helicopter reserve in the budget rather than miss the Delhi flight. Tell NHT the new airport drop: <strong>${t.day(17, true)}, about 07:30</strong>.</p>
     </div>
     <div class="grid2">
       <div class="panel">
-        <h4>Search your dates</h4>
-        <p class="muted">3 adults, round trip. Both links open Google Flights with the dates filled in.</p>
-        <p><a class="btn" target="_blank" rel="noopener" href="${t.gf('MCO')}">Orlando (MCO) → Kathmandu</a></p>
-        <p><a class="btn ghost" target="_blank" rel="noopener" href="${t.gf('MIA')}">Miami (MIA) → Kathmandu</a></p>
-      </div>
-      <div class="panel">
-        <h4>What a good ticket looks like</h4>
+        <h4>Before we fly</h4>
         <ul class="ticks">
-          <li><strong>Lands on ${t.day(1, true)}</strong> (+2 days). Any earlier is an extra hotel night; any later eats your rest day.</li>
-          <li><strong>All three on one booking</strong>, so a missed connection is the airline's problem to rebook.</li>
-          <li><strong>Layovers of 2 hours or more</strong>, and no overnight layover unless the airline pays for the hotel.</li>
-          <li><strong>Leaves Kathmandu ${t.day(18, true)}</strong>, any time that day.</li>
-          <li><strong>Checked bag included.</strong> Your main suitcase stays at the Kathmandu hotel during the trek.</li>
+          <li><strong>India e-Visa for all three.</strong> US passports need one for the Delhi stay. Apply 1 to 3 months ahead, and only on the official site: <a href="https://indianvisaonline.gov.in/evisa/" target="_blank" rel="noopener">indianvisaonline.gov.in</a>. Look-alike sites charge extra.</li>
+          <li><strong>Nepal visa on arrival</strong>, $50 cash each for 30 days. Fill in the online form a few days before.</li>
+          <li><strong>No visa for Istanbul.</strong> Both changes stay airside; just follow the "Transfer" signs.</li>
+          <li><strong>Tell NHT</strong> we land at <strong>06:05</strong> and ask for an early hotel check-in.</li>
+          <li><strong>Seats together:</strong> pick them in Turkish's Manage Booking now, and check in online 24 hours before each flight.</li>
+          <li><strong>Print every booking</strong> and email a copy to all three of us.</li>
         </ul>
       </div>
+      <div class="panel">
+        <h4>Bags</h4>
+        <ul class="ticks">
+          <li><strong>Turkish:</strong> one 23 kg (50 lb) checked bag and one 8 kg cabin bag each.</li>
+          <li><strong>IndiGo</strong> to Delhi usually allows less: often 20 kg checked and 7 kg cabin. Check the booking, and pay for extra weight online before the day. It costs far more at the airport.</li>
+          <li>Trail clothes come home dirty. Pack them in a separate bag inside the suitcase.</li>
+        </ul>
+        <h4>Delhi in late May</h4>
+        <p>Expect <strong>40 to 45 °C (104 to 113 °F)</strong>. Go out early and after sunset, and rest at the hotel in the afternoon. Close to the Hyatt: Humayun's Tomb, Qutub Minar, Lodhi Garden and Hauz Khas. For Old Delhi and Chandni Chowk, go by Metro or with a guide in the early morning. After two weeks of trail food, start with gentle meals and drink only bottled water.</p>
+      </div>
     </div>
-    <h3>Routes that work</h3>
-    <table class="tbl">
-      <thead><tr><th>From</th><th>Airline</th><th>Via</th><th>Stops</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td>Orlando</td><td>Emirates</td><td>Dubai</td><td>1</td><td>Emirates flies Orlando–Dubai nonstop. The best option if the price is close.</td></tr>
-        <tr><td>Miami</td><td>Qatar Airways</td><td>Doha</td><td>1</td><td>Doha is an easy, comfortable transfer.</td></tr>
-        <tr><td>Miami</td><td>Turkish Airlines</td><td>Istanbul</td><td>1</td><td>Often the cheapest.</td></tr>
-        <tr><td>Orlando</td><td>Qatar / Turkish / Etihad</td><td>A US hub, then the Gulf or Istanbul</td><td>2</td><td>Longer, but saves the drive.</td></tr>
-      </tbody>
-    </table>
-    <p class="muted">Kathmandu has no nonstop flights from North America. Budget about <strong>$1,200–1,700 per person</strong> round trip in economy; the plan assumes $1,300. Miami only wins if it's about $150+ per person cheaper, because otherwise the 3.5-hour drive and parking eat the saving.</p>
     <h3>Time zones</h3>
-    <p>Nepal is <strong>9 h 45 m ahead</strong> of Orlando in May. Leaving ${t.leave} evening with ~28 hours of travel puts you in Kathmandu about midday ${t.day(1, true)}. On the way home you get the time back: you leave ${t.day(18, true)} and land the same day or the next.</p>`;
+    <p>Nepal is <strong>9 h 45 m ahead</strong> of Miami in May, and Delhi is 9 h 30 m ahead (15 minutes behind Kathmandu). Leaving Miami at 22:30 on ${t.leave}, you lose a day and a half and land before breakfast on ${t.day(1, true)}. Coming home, the clock runs back: you leave Delhi at 06:20 and land in Miami at 20:35 the same day.</p>`;
 
   g.operator = (t) => `
     <div class="grid2">

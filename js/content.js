@@ -304,12 +304,12 @@
       wiki: W('Mani_stone'), map: M('Benkar, Nepal') },
   };
 
-  /* The 18 days. n = Nepal Hiking Team day number. */
+  /* The days in Nepal. n = Nepal Hiking Team day number. We leave for Delhi on Day 17; travel holds the booked flights and the Delhi hotel. */
   const days = [
     { n: 1, title: 'Arrive in Kathmandu', route: ['tia', 'kathmandu'], sleep: 'Kathmandu', alt: 1400, km: null, hrs: null, meals: '—', tag: 'arrive', hero: 'kathmandu',
       nht: 'On arrival, a Nepal Hiking Team representative greets you and drives you to your hotel. Overnight at the hotel.',
-      story: 'After about 30 hours of travel, all you have to do is get through the visa line and find the person holding the NHT sign. The hotel will be Woodapple Hotel & Spa or Kathmandu Suite Home, one triple room for the three of you.',
-      tips: ['Visa on arrival: $50 cash for 30 days. Fill in the online form before you fly to skip a queue.', 'Stay up until at least 9 pm local time. It\'s the fastest cure for jet lag.', 'Change about $300 each into rupees for the trail. Thamel money changers beat the airport rate.'] },
+      story: 'Turkish Airlines lands at 06:05 after about 30 hours of travel, so you arrive before breakfast; all you have to do is get through the visa line and find the person holding the NHT sign. The hotel will be Woodapple Hotel & Spa or Kathmandu Suite Home, one triple room for the three of you.',
+      tips: ['Ask NHT for an early hotel check-in: the flight lands at 06:05.', 'Visa on arrival: $50 cash for 30 days. Fill in the online form before you fly to skip a queue.', 'Stay up until at least 9 pm local time. It\'s the fastest cure for jet lag.', 'Change about $300 each into rupees for the trail. Thamel money changers beat the airport rate.'] },
     { n: 2, title: 'Kathmandu: rest and trek briefing', route: ['kathmandu', 'thamel', 'boudha'], sleep: 'Kathmandu', alt: 1400, km: null, hrs: null, meals: 'B', tag: 'rest', hero: 'boudha',
       nht: 'Rest day for jet-lag recovery. We brief you on the trip, review the itinerary, collect travel documents and provide complimentary trekking gear.',
       story: 'A deliberately easy day. You meet your guide, hand over passport copies and insurance details, and collect the loaned down jacket, sleeping bag and duffel. Try them on properly. If time allows, Boudhanath at sunset is a gentle first taste of the Buddhist culture you\'ll be walking through.',
@@ -370,14 +370,10 @@
       nht: 'Buffer day for flight delays. Enjoy city activities or relax.',
       story: 'If the Lukla flight ran on time, it\'s a free day. Swayambhunath (the Monkey Temple) and Pashupatinath make a good pairing. If not, you\'re still in the mountains, and this day absorbs it.',
       tips: [] },
-    { n: 17, title: 'Reserve day in Kathmandu', route: ['kathmandu', 'patan', 'boudha'], sleep: 'Kathmandu', alt: 1400, km: null, hrs: null, meals: 'B', tag: 'buffer', hero: 'patan',
-      nht: 'Buffer day for flight delays. Enjoy city activities or relax.',
-      story: 'The second safety margin. If you don\'t need it: Patan Durbar Square, souvenir shopping in Thamel and a celebratory dinner.',
-      tips: ['Pack for home, and put the duffel\'s trekking dirt in a separate bag.'] },
-    { n: 18, title: 'Fly home', route: ['tia'], sleep: 'In the air', alt: 1338, km: null, hrs: null, meals: 'B', tag: 'depart', hero: 'tia',
+    { n: 17, title: 'Fly Kathmandu → Delhi', route: ['tia'], sleep: 'Delhi · Hyatt Regency', alt: 1338, sleepAlt: 216, km: null, hrs: null, meals: 'B', tag: 'depart', hero: 'tia',
       nht: 'Transfer to Tribhuvan International Airport for your departure.',
-      story: 'NHT drives you to the airport. You leave Nepal with two kids who have stood higher than anywhere in North America.',
-      tips: ['Arrive 3 hours early. Kathmandu security lines are slow.'] },
+      story: 'Goodbye Nepal. NHT drives you to the airport for IndiGo 6E1152 at 10:50; you land in Delhi at 12:40, Terminal 3, and spend two and a half days at the Hyatt Regency before flying home on May 31. We booked this flight on NHT\'s second reserve day, so Day 16 is the only spare day left if the Lukla flight is late.',
+      tips: ['Check-in closes at 09:35. Be at the airport by 08:00: Kathmandu security lines are slow.', 'Tell NHT the airport drop is May 28 at about 07:30, not their Day 18.', 'IndiGo\'s checked allowance is usually smaller than Turkish\'s. Check the booking before you pack the duffel.'] },
   ];
 
   const glossary = [
@@ -410,5 +406,20 @@
     ['Lukla', 'The airstrip town where the trek starts and ends.'],
   ];
 
-  window.EBC = { img, places, days, glossary };
+
+  /* What we booked. Times are local. Booking references stay out of this file, which is public on GitHub. */
+  const travel = {
+    legs: [
+      { date: '2027-05-10', from: 'MIA', fromCity: 'Miami', dep: '22:30', to: 'IST', toCity: 'Istanbul', arr: '17:05', arrDate: '2027-05-11', airline: 'Turkish Airlines', flight: 'TK78', plane: 'Boeing 777', dur: '11h 35m', leg: 'out' },
+      { date: '2027-05-11', from: 'IST', fromCity: 'Istanbul', dep: '20:25', to: 'KTM', toCity: 'Kathmandu', arr: '06:05', arrDate: '2027-05-12', airline: 'Turkish Airlines', flight: 'TK726', plane: 'Airbus A330-300', dur: '6h 50m', leg: 'out', layover: '3h 20m in Istanbul' },
+      { date: '2027-05-28', from: 'KTM', fromCity: 'Kathmandu', dep: '10:50', to: 'DEL', toCity: 'Delhi', arr: '12:40', arrDate: '2027-05-28', airline: 'IndiGo', flight: '6E1152', plane: 'Airbus A320', dur: '1h 35m', leg: 'mid', note: 'Check-in and bag drop close 09:35 · lands Terminal 3' },
+      { date: '2027-05-31', from: 'DEL', fromCity: 'Delhi', dep: '06:20', to: 'IST', toCity: 'Istanbul', arr: '10:45', arrDate: '2027-05-31', airline: 'Turkish Airlines', flight: 'TK717', plane: 'Boeing 777', dur: '6h 55m', leg: 'home' },
+      { date: '2027-05-31', from: 'IST', fromCity: 'Istanbul', dep: '15:05', to: 'MIA', toCity: 'Miami', arr: '20:35', arrDate: '2027-05-31', airline: 'Turkish Airlines', flight: 'TK77', plane: 'Boeing 777', dur: '12h 30m', leg: 'home', layover: '4h 20m in Istanbul' },
+    ],
+    stay: { name: 'Hyatt Regency Delhi', area: 'Bhikaji Cama Place, Ring Road · about 30 min from the airport', in: '2027-05-28', out: '2027-05-31', nights: 3,
+      url: 'https://www.hyatt.com/hyatt-regency/en-US/delrd-hyatt-regency-delhi', map: 'https://www.google.com/maps/search/?api=1&query=Hyatt+Regency+Delhi' },
+    fare: { change: '$200 penalty ($500 after a no-show)', refund: 'Not refundable', bags: 'Turkish: 1 × 23 kg checked + 1 × 8 kg cabin (55×40×23 cm) each' },
+  };
+
+  window.EBC = { img, places, days, glossary, travel };
 })();
