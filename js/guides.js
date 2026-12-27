@@ -3,10 +3,6 @@
   const g = {};
 
   g.flights = (t) => `
-    <div class="callout warn">
-      <h4>One reserve day left, not two</h4>
-      <p>The Delhi flight leaves Kathmandu on <strong>${t.day(17)}</strong>, which was NHT's second spare day. If the Lukla flight is late, <strong>${t.day(16, true)}</strong> is the only cushion. If Lukla is stuck for more than a day, use the helicopter reserve in the budget rather than miss the Delhi flight. Tell NHT the new airport drop: <strong>${t.day(17, true)}, about 07:30</strong>.</p>
-    </div>
     <div class="grid2">
       <div class="panel">
         <h4>Before we fly</h4>
