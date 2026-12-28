@@ -383,7 +383,7 @@
   pages.itinerary = (dayN) => {
     const t = trip();
     if (dayN) return dayPage(Number(dayN));
-    return pageHead('itinerary', `Nepal Hiking Team's private extended itinerary: ${DAYS.filter((d) => !d.delhi).length + 1} days in Nepal, 12 on the trail, then 3 nights in Delhi. Click any day or any point on the profile.`) + `
+    return pageHead('itinerary', `Nepal Hiking Team's final itinerary: ${DAYS.filter((d) => !d.delhi).length + 1} days in Nepal, 12 on the trail, then 3 nights in Delhi. Click any day or any point on the profile.`) + `
       <div class="card">${profileSVG(null)}<p class="muted center">Sleeping altitude by day. Peaks show the day's highest point.</p></div>
       <div class="daygrid">${DAYS.map((d) => { const notes = items((i) => i.section === 'day:' + d.n).length;
         return `<a class="dcard ${d.tag}" href="#/itinerary/${d.n}"><div class="dimg" style="background-image:url('${IMG[d.hero].src}')"><span class="dn">Day ${d.n}</span>${tagBadge(d.tag)}</div>
@@ -509,7 +509,7 @@
       <div class="card fare"><div><small>Changes</small><b>${esc(T.fare.change)}</b></div><div><small>Refunds</small><b>${esc(T.fare.refund)}</b></div><div><small>Bags</small><b>${esc(T.fare.bags)}</b></div></div>`;
   }
 
-  pages.operator = () => pageHead('operator', 'Nepal Hiking Team · private extended Everest Base Camp trek', 'Larbi') + GUIDE.operator(trip()) + `<h3 class="sec">Open questions and notes</h3>` + listsBlock('operator') + `<section class="card">${pinboard('operator', 'Emails, documents & links')}</section>`;
+  pages.operator = () => pageHead('operator', 'Nepal Hiking Team · 17-day private Everest Base Camp trek', 'Larbi') + GUIDE.operator(trip()) + `<h3 class="sec">Open questions and notes</h3>` + listsBlock('operator') + `<section class="card">${pinboard('operator', 'Emails, documents & links')}</section>`;
 
   function budgetTotal() {
     const b = items((i) => i.kind === 'budget' && !(i.data && i.data.reserve));
@@ -633,7 +633,7 @@
   // ── the EBC route as a distance / elevation-gain profile ───────────────
   // Day distances and sleeping altitudes come from js/content.js, where each
   // trekking day also carries an estimated `gain`: the itinerary's altitude change
-  // plus the climbs that day makes and gives back. The round trip comes to 127.5 km
+  // plus the climbs that day makes and gives back. The round trip comes to 129.5 km
   // and 6,600 m, inside the 6,300–7,300 m the trekking operators publish.
   const SUMMIT_KM = 20, SUMMIT_GAIN = 3485;   // Base Camp → summit, South Col route
   const ROUTE = (() => {

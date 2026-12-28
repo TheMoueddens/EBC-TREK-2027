@@ -42,19 +42,17 @@
       <div class="panel">
         <h4>The price</h4>
         <table class="tbl compact">
-          <tr><td>Private EBC trek, extended</td><td class="r">$1,605 × 3</td></tr>
-          <tr><td>Extra trekking day (Day 12)</td><td class="r">$60 × 3</td></tr>
-          <tr><td>Extra Kathmandu night, triple room</td><td class="r">$60</td></tr>
-          <tr class="sum"><td>Total for three</td><td class="r">$5,055</td></tr>
+          <tr><td>17-day private EBC trek, final itinerary</td><td class="r">$1,585 × 3</td></tr>
+          <tr class="sum"><td>Total for three</td><td class="r">$4,755</td></tr>
         </table>
-        <p class="muted">Ask NHT whether the $1,605 already includes the $240 for the changes. If it does, the total is $4,815.</p>
+        <p class="muted">The final price includes the extra night at Tengboche on the way down.</p>
       </div>
     </div>
-    <h3>What Larbi asked for, and what they said</h3>
+    <h3>What Larbi asked for, and what we got</h3>
     <ul class="ticks">
-      <li><strong>A slower walk out.</strong> Done: Days 11–13 became four days, adding a night at Tengboche. +$60 per person.</li>
-      <li><strong>An extra Kathmandu buffer night.</strong> Done: three nights after the trek, one triple room at Woodapple Hotel &amp; Spa or Kathmandu Suite Home. +$60.</li>
-      <li><strong>Lukla flights.</strong> They expect to fly directly from Kathmandu in May. If the return flight is cancelled, shared helicopter seats cost about $350–400 per person extra.</li>
+      <li><strong>A slower walk out.</strong> Done: a second night at Tengboche (Day 12), then Namche (Day 13) and a long last day to Lukla (Day 14).</li>
+      <li><strong>A buffer day in Kathmandu.</strong> Day 16 is held for Lukla flight delays. NHT transfers us to the airport on Day 17, ${t.day(17)}, about three hours before the Delhi flight.</li>
+      <li><strong>Lukla flights.</strong> In peak season (March to May) they may fly from Ramechhap instead of Kathmandu, a 3–4 hour drive each way; NHT arranges the transfers at no extra cost. If the return flight is cancelled, shared helicopter seats cost about $350–400 per person extra.</li>
     </ul>
     <div class="grid2">
       <div><h3>Included</h3><ul class="ticks">
