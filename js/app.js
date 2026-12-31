@@ -722,7 +722,7 @@
       <div class="card fare"><div><small>Changes</small><b>${esc(T.fare.change)}</b></div><div><small>Refunds</small><b>${esc(T.fare.refund)}</b></div><div><small>Bags</small><b>${esc(T.fare.bags)}</b></div></div>`;
   }
 
-  pages.operator = () => pageHead('operator', 'Nepal Hiking Team · 17-day private Everest Base Camp trek') + GUIDE.operator(trip()) + `<h3 class="sec">Open questions and notes</h3>` + listsBlock('operator') + `<section class="card">${pinboard('operator', 'Emails, documents & links')}</section>`;
+  pages.operator = () => pageHead('operator', 'Nepal Hiking Team · 17-day private Everest Base Camp trek') + GUIDE.operator(trip()) + `<section class="card">${pinboard('operator', 'Emails, documents & links')}</section>`;
 
   function budgetTotal() {
     const b = items((i) => i.kind === 'budget' && !(i.data && i.data.reserve));

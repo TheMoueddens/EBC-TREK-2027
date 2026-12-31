@@ -39,7 +39,7 @@
       task('Order the rest of the buy-at-home gear', 'Norah', '2027-03-15'),
     ] },
 
-    { section: 'operator', title: 'Questions for Nepal Hiking Team', kind: 'check', sort: 1, items: [
+    { section: 'tasks', title: 'Questions for Nepal Hiking Team', kind: 'check', sort: 4, items: [
       ck('Is $1,605 before or after the $240 for the changes?', 'If it already includes them, the total is $4,815, not $5,055.'),
       ck('Rooms on the trek for three people: a triple room, or a single supplement?'),
       ck('Lukla airport in writing: Kathmandu or Ramechhap?', 'The email says Kathmandu in May; their terms say Ramechhap in peak season.'),
