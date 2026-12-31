@@ -476,3 +476,11 @@ details.note[open]{padding-bottom:12px} details.note h3{margin-top:22px}
 .swatches{display:flex;align-items:center;gap:8px;margin-top:6px} .sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;box-shadow:0 0 0 1px var(--line)}
 .sw.on{border-color:#fff} .swatches input[type=color]{width:40px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
 @media (max-width:900px){.pf-hero{flex-direction:column;text-align:center}.pf-stats,.row3{grid-template-columns:1fr}}
+
+/* photo cropper */
+.crop{width:min(420px,86vw)} .crop h3{margin:0 0 2px}
+.crop-v{position:relative;width:320px;height:320px;margin:14px auto;border-radius:14px;overflow:hidden;background:#0f1216;touch-action:none}
+.crop-v canvas{width:320px;height:320px;display:block;cursor:grab} .crop-v canvas.grab{cursor:grabbing}
+.crop-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(8,10,13,.62);border:2px solid rgba(255,255,255,.75);pointer-events:none}
+.crop-l{display:grid;grid-template-columns:90px 1fr 42px;align-items:center;gap:10px;margin:6px 0;font-size:13px} .crop-l input{width:100%;accent-color:var(--ok)} .crop-l output{font-size:12px;color:var(--ink3);text-align:right}
+.crop-b{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap} .crop-b.end{justify-content:flex-end;border-top:1px solid var(--line);padding-top:14px} .modal-card:has(.crop){width:auto}
