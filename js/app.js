@@ -250,13 +250,12 @@
     const isNew = !l.id;
     modal(`<form class="form"><h3>${isNew ? 'New list' : 'Edit list'}</h3>
       <label>Name<input name="title" required value="${esc(l.title || '')}"></label>
-      <div class="row2"><label>Owner<select name="owner"><option value="">Everyone</option>${PEOPLE.map((p) => `<option ${l.owner === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
-      <label>Type<select name="kind" ${isNew ? '' : 'disabled'}><option value="check" ${l.kind === 'check' ? 'selected' : ''}>Checklist</option><option value="pack" ${l.kind === 'pack' ? 'selected' : ''}>Packing (per person, with weights)</option><option value="task" ${l.kind === 'task' ? 'selected' : ''}>Tasks (owner + due date)</option></select></label></div>
+      <div class="row2"><label>Type<select name="kind" ${isNew ? '' : 'disabled'}><option value="check" ${l.kind === 'check' ? 'selected' : ''}>Checklist</option><option value="pack" ${l.kind === 'pack' ? 'selected' : ''}>Packing (per person, with weights)</option><option value="task" ${l.kind === 'task' ? 'selected' : ''}>Tasks (owner + due date)</option></select></label></div>
       <div class="actions">${!isNew ? '<button type="button" class="btn danger ghost" data-del>Delete list</button>' : ''}<span class="grow"></span><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">${isNew ? 'Create' : 'Save'}</button></div></form>`,
     (card, close) => {
       const f = $('form', card);
       const del = $('[data-del]', f); if (del) del.onclick = () => { if (confirm(`Delete the list "${l.title}" and everything in it?`)) { close(); deleteList(l.id); } };
-      f.onsubmit = (e) => { e.preventDefault(); l.title = f.elements.title.value.trim(); l.owner = f.elements.owner.value || null; if (isNew) l.kind = f.elements.kind.value; close(); saveList(l); };
+      f.onsubmit = (e) => { e.preventDefault(); l.title = f.elements.title.value.trim(); l.owner = null; if (isNew) l.kind = f.elements.kind.value; close(); saveList(l); };
     });
   }
 
@@ -285,7 +284,7 @@
       prog = `<span class="prog">${PEOPLE.map((p, i) => `<span style="color:${COLORS[p]}">${p[0]} ${per[i]}/${own.length}</span>`).join(' · ')}${wt ? ` · ~${(wt / 1000).toFixed(1)} kg` : ''}</span>`;
     } else if (its.length) { const d = its.filter((i) => i.done).length; prog = `<span class="prog">${d}/${its.length}</span><span class="bar"><i style="width:${Math.round(100 * d / its.length)}%"></i></span>`; }
     return `<section class="card list" data-list="${l.id}">
-      <header><h4>${esc(l.title)}</h4>${l.owner ? `<span class="who" style="--c:${COLORS[l.owner]}">${esc(l.owner)}</span>` : ''}<span class="grow"></span>${prog}<button class="icon" data-list-edit title="Edit list">⋯</button></header>
+      <header><h4>${esc(l.title)}</h4><span class="grow"></span>${prog}<button class="icon" data-list-edit title="Edit list">⋯</button></header>
       <ul class="items">${l.kind === 'pack' && l.section === 'packing' && its.length ? `<li class="it colhd"><div class="it-main"></div>${/documents/i.test(l.title || '') ? '' : '<span class="buy-h">Where to get it</span>'}<span class="packers">${PEOPLE.map((p) => `<span style="color:${COLORS[p]}">${p[0]}</span>`).join('')}</span><span class="wt"></span></li>` : ''}${its.map((i) => itemRow(i, l)).join('') || '<li class="empty">Nothing here yet.</li>'}</ul>
       <form class="adder"><input placeholder="Add ${l.kind === 'task' ? 'a task' : 'an item'}… (Enter)" aria-label="Add item"></form>
     </section>`;
@@ -470,9 +469,9 @@
       <div class="filters">${['All', ...PEOPLE].map((p) => `<button class="chip${f.who === p ? ' on' : ''}" data-who="${p}" ${COLORS[p] ? `style="--c:${COLORS[p]}"` : ''}>${p}${p !== 'All' ? ` <em>${all.filter((i) => i.owner === p && !i.done).length}</em>` : ''}</button>`).join('')}
         <span class="grow"></span><label class="chk"><input type="checkbox" data-f="research" ${f.research ? 'checked' : ''}> Research only</label><label class="chk"><input type="checkbox" data-f="done" ${f.done ? 'checked' : ''}> Show done</label></div>
       <div class="lists">${ls.map((l) => { const its = itemsOf(l.id).filter(filt);
-        return `<section class="card list" data-list="${l.id}"><header><h4>${esc(l.title)}</h4>${l.owner ? `<span class="who" style="--c:${COLORS[l.owner]}">${esc(l.owner)}</span>` : ''}<span class="grow"></span><span class="prog">${itemsOf(l.id).filter((i) => i.done).length}/${itemsOf(l.id).length}</span><button class="icon" data-list-edit>⋯</button></header>
+        return `<section class="card list" data-list="${l.id}"><header><h4>${esc(l.title)}</h4><span class="grow"></span><span class="prog">${itemsOf(l.id).filter((i) => i.done).length}/${itemsOf(l.id).length}</span><button class="icon" data-list-edit>⋯</button></header>
         <ul class="items">${its.sort((a, b) => (a.due || '9').localeCompare(b.due || '9')).map((i) => itemRow(i, l)).join('') || '<li class="empty">Nothing to show.</li>'}</ul>
-        <form class="adder" data-owner="${esc(l.owner || '')}"><input placeholder="Add a task… (Enter)"></form></section>`; }).join('')}</div>
+        <form class="adder"><input placeholder="Add a task… (Enter)"></form></section>`; }).join('')}</div>
       <p><button class="btn ghost sm" data-new-list="tasks" data-kind="task">+ New task list</button></p>`;
   };
 
@@ -1261,7 +1260,7 @@
     if (!$('.side')) shell();
     parseRoute();
     $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === route.page));
-    const main = $('#main'); main.innerHTML = pages[route.page](route.arg) + `<footer class="foot">EBC Trek 2027 · Larbi, Adam &amp; Norah · Photos: Wikimedia Commons contributors (CC BY / CC BY-SA)</footer>`;
+    const main = $('#main'); main.innerHTML = pages[route.page](route.arg);
     document.title = (TITLES[route.page] || 'EBC 2027') + ' · EBC Trek 2027';
     bind(main); updateSync();
     document.body.classList.remove('nav-open');
@@ -1271,7 +1270,7 @@
     const main = $('#main'); if (!main) return;
     const ae = document.activeElement; if (ae && main.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.value) return;
     const y = window.scrollY; const focusList = ae && ae.closest && ae.closest('[data-list]') && ae.closest('[data-list]').dataset.list;
-    main.innerHTML = pages[route.page](route.arg) + `<footer class="foot">EBC Trek 2027 · Larbi, Adam &amp; Norah · Photos: Wikimedia Commons contributors (CC BY / CC BY-SA)</footer>`;
+    main.innerHTML = pages[route.page](route.arg);
     bind(main); window.scrollTo(0, y); updateSync();
     if (focusList) { const inp = $(`[data-list="${focusList}"] .adder input`); if (inp) inp.focus(); }
   }
@@ -1291,7 +1290,7 @@
     $$('form.adder', root).forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const inp = $('input', f); const v = inp.value.trim(); if (!v) return;
       const l = S.lists.find((x) => x.id === f.closest('[data-list]').dataset.list); inp.value = '';
       const kind = l.kind === 'task' ? 'task' : l.kind; const its = itemsOf(l.id);
-      saveItem({ list_id: l.id, section: l.section, kind, title: v, owner: kind === 'task' ? (l.owner || S.me) : null, status: kind === 'task' ? 'todo' : null, sort: (its.length ? its[its.length - 1].sort : 0) + 1, data: {} }); }));
+      saveItem({ list_id: l.id, section: l.section, kind, title: v, owner: kind === 'task' ? S.me : null, status: kind === 'task' ? 'todo' : null, sort: (its.length ? its[its.length - 1].sort : 0) + 1, data: {} }); }));
     $$('[data-new-card]', root).forEach((b) => (b.onclick = () => editItem({ section: b.dataset.newCard, kind: 'card' }, { heading: 'Add a note, link or photo' })));
     $$('[data-new-flight]', root).forEach((b) => (b.onclick = () => editItem({ section: 'flights', kind: 'flight', title: 'Option', data: { from: 'MCO' } }, { heading: 'Add a flight option' })));
     $$('[data-choose]', root).forEach((b) => (b.onclick = () => { const it = findItem(b); saveItem(Object.assign({}, it, { data: Object.assign({}, it.data, { chosen: !it.data.chosen }) })); }));
