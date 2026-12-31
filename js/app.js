@@ -393,7 +393,7 @@
           ${d.nickname && d.nickname !== who ? `<p class="pf-sub">${esc(who)}</p>` : ''}
           ${d.slogan ? `<blockquote class="pf-slogan">“${esc(d.slogan)}”</blockquote>` : ''}
           ${d.role ? `<span class="pf-role">${esc(d.role)}</span>` : ''}</div>
-        <div class="pf-acts"><button class="btn" data-pf-edit="${who}">Edit profile</button><button class="btn ghost" data-pf-paste="${who}" title="Paste a picture you copied (or press Ctrl+V)">Paste photo</button>${PHOTOS[who] ? `<button class="btn ghost" data-pf-adjust="${who}" title="Zoom, move or rotate">Adjust photo</button>` : ''}</div>
+        <div class="pf-acts"><button class="btn" data-pf-edit="${who}">Edit profile</button><button class="btn ghost" data-pf-paste="${who}" title="Paste a picture you copied (or press Ctrl+V)">Paste photo</button></div>
       </header>
       ${empty ? `<div class="card muted">No profile yet. <button class="link" data-pf-edit="${who}">Fill it in</button>: photo, birthday, favourite colour and a slogan.</div>` : ''}
       <div class="pf-stats">
@@ -404,31 +404,9 @@
 `;
   };
 
-  function editProfile(who) {
-    const pr = profileOf(who); const it = pr ? Object.assign({}, pr, { data: Object.assign({}, pr.data) }) : { section: 'profile', kind: 'profile', owner: who, title: who, data: {} };
-    const d = it.data, v = (k) => esc(d[k] || '');
-    const color = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : COLORS[who];
-    const t = (k, label, ph) => `<label>${label}<input name="${k}" value="${v(k)}" placeholder="${ph || ''}"></label>`;
-    modal(`<form class="form pf-form"><h3>${esc(who)}'s profile</h3>
-      <div class="row2">${t('nickname', 'Name to show', who)}${t('slogan', 'Slogan', 'One step at a time')}</div>
-      <div class="row2"><label>Birthday<input type="date" name="birthday" value="${v('birthday')}"></label>${t('role', 'Role on the trip', '')}</div>
-      <label>Favourite colour<div class="swatches">${SWATCH.map((x) => `<button type="button" class="sw${x === color ? ' on' : ''}" data-sw="${x}" style="--c:${x}"></button>`).join('')}<input type="color" name="color" value="${color}"></div></label>
-
-      <div class="actions"><span class="grow"></span><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save profile</button></div></form>`,
-    (card, close) => {
-      const f = $('form', card);
-      $$('[data-sw]', f).forEach((b) => (b.onclick = () => { f.elements.color.value = b.dataset.sw; $$('[data-sw]', f).forEach((x) => x.classList.toggle('on', x === b)); }));
-      f.elements.color.oninput = () => $$('[data-sw]', f).forEach((x) => x.classList.toggle('on', x.dataset.sw === f.elements.color.value));
-      f.onsubmit = (e) => {
-        e.preventDefault();
-        ['nickname', 'slogan', 'birthday', 'role', 'color'].forEach((k) => { const x = f.elements[k].value.trim(); d[k] = x || null; });
-        close(); saveItem(it).then(() => { applyProfiles(); toast('Profile saved.', 'ok'); render(); });
-      };
-    });
-  }
-  // ── profile photo: choose (file, paste or the saved original), then zoom / pan / rotate ──
+  // ── profile photo helpers ──────────────────────────────────────────────
   const pickFile = () => new Promise((res) => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => res(inp.files[0] || null); inp.click(); });
-  async function clipSource(ev) {   // an image Blob, or the URL of one, from the clipboard
+  async function clipSource(ev) {   // an image Blob, or the URL of one, from the clipboard; undefined if the browser blocks it
     try {
       const dt = ev && ev.clipboardData;
       if (dt) { const f = [...dt.items].find((x) => x.kind === 'file' && /^image\//.test(x.type)); if (f) return f.getAsFile(); const t = dt.getData('text').trim(); return /^https?:\/\/\S+$/i.test(t) ? t : null; }
@@ -440,71 +418,109 @@
   }
   async function toBlob(src) { if (src instanceof Blob) return src; const r = await fetch(src); if (!r.ok) throw new Error('fetch'); return await r.blob(); }
 
-  // Returns a square JPEG Blob of what's inside the circle, or null if cancelled.
-  function cropper(blob) {
-    return new Promise((done) => {
-      const url = URL.createObjectURL(blob), img = new Image();
-      img.onerror = () => { URL.revokeObjectURL(url); toast('That picture couldn\'t be opened.', 'bad'); done(null); };
-      img.onload = () => {
-        const V = 320, st = { x: 0, y: 0, z: 1, r: 0, f: 0 };
-        modal(`<div class="crop"><h3>Position your photo</h3><p class="muted tiny">Drag to move · scroll or use the slider to zoom</p>
-          <div class="crop-v"><canvas width="${V * 2}" height="${V * 2}"></canvas><i class="crop-ring"></i></div>
-          <label class="crop-l">Zoom<input type="range" name="z" min="1" max="5" step="0.01" value="1"></label>
-          <label class="crop-l">Straighten<input type="range" name="f" min="-45" max="45" step="0.5" value="0"><output>0°</output></label>
-          <div class="crop-b"><button type="button" class="btn ghost sm" data-rot="-90" title="Rotate left">⟲ Rotate</button><button type="button" class="btn ghost sm" data-rot="90" title="Rotate right">Rotate ⟳</button><button type="button" class="btn ghost sm" data-reset>Reset</button></div>
-            <div class="crop-b end"><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn" data-crop-save>Save photo</button></div></div>`,
-        (card, close) => {
-          const cv = $('canvas', card), g = cv.getContext('2d'), Z = $('[name=z]', card), F = $('[name=f]', card), O = $('output', card);
-          const draw = (ctx, size) => {
-            const k = size / V, ang = (st.r + st.f) * Math.PI / 180, side = (st.r / 90) % 2 ? [img.height, img.width] : [img.width, img.height];
-            const base = Math.max(V / side[0], V / side[1]) * (1 + Math.abs(Math.sin(st.f * Math.PI / 180)));
-            ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0f1216'; ctx.fillRect(0, 0, size, size);
-            ctx.translate(size / 2 + st.x * k, size / 2 + st.y * k); ctx.rotate(ang); const sc = base * st.z * k; ctx.scale(sc, sc);
-            ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, -img.width / 2, -img.height / 2);
-          };
-          const paint = () => { draw(g, V * 2); Z.value = st.z; F.value = st.f; O.textContent = st.f + '°'; };
-          let drag = null;
-          cv.onpointerdown = (e) => { drag = { x: e.clientX - st.x, y: e.clientY - st.y }; cv.setPointerCapture(e.pointerId); cv.classList.add('grab'); };
-          cv.onpointermove = (e) => { if (!drag) return; st.x = e.clientX - drag.x; st.y = e.clientY - drag.y; paint(); };
-          cv.onpointerup = cv.onpointercancel = () => { drag = null; cv.classList.remove('grab'); };
-          cv.onwheel = (e) => { e.preventDefault(); st.z = Math.min(5, Math.max(1, st.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); paint(); };
-          Z.oninput = () => { st.z = Number(Z.value); paint(); };
-          F.oninput = () => { st.f = Number(F.value); paint(); };
-          $$('[data-rot]', card).forEach((b) => (b.onclick = () => { st.r = (st.r + Number(b.dataset.rot) + 360) % 360; paint(); }));
-          $('[data-reset]', card).onclick = () => { Object.assign(st, { x: 0, y: 0, z: 1, r: 0, f: 0 }); paint(); };
-          const finish = (v) => { URL.revokeObjectURL(url); done(v); };
-          $('[data-close]', card).onclick = () => { close(); finish(null); };
-          $('[data-crop-save]', card).onclick = () => { const out = document.createElement('canvas'); out.width = out.height = 640; draw(out.getContext('2d'), 640);
-            out.toBlob((b) => { close(); finish(b); }, 'image/jpeg', 0.9); };
-          paint();
-        });
+  // A circular photo positioner drawn into `el`: drag to move, wheel or slider to zoom,
+  // rotate in 90° steps and straighten by ±45°. crop() gives a 640 px JPEG of the circle.
+  function photoWidget(el, initialLetter, color) {
+    const V = 240, st = { x: 0, y: 0, z: 1, r: 0, f: 0 };
+    let img = null, url = null, dirty = false, fresh = null, removed = false;
+    el.innerHTML = `<div class="crop-v" style="--c:${color}"><canvas width="${V * 2}" height="${V * 2}"></canvas><i class="crop-ring"></i><span class="crop-empty">${esc(initialLetter)}</span></div>
+      <div class="crop-side">
+        <div class="crop-src"><button type="button" class="btn ghost sm" data-ph-up>Upload</button><button type="button" class="btn ghost sm" data-ph-paste>Paste</button><button type="button" class="btn ghost sm" data-ph-rm>Remove</button></div>
+        <div class="crop-ctl">
+          <label class="crop-l">Zoom<input type="range" name="pz" min="1" max="5" step="0.01" value="1"></label>
+          <label class="crop-l">Straighten<input type="range" name="pf" min="-45" max="45" step="0.5" value="0"><output>0°</output></label>
+          <div class="crop-b"><button type="button" class="btn ghost sm" data-rot="-90" title="Rotate left">⟲</button><button type="button" class="btn ghost sm" data-rot="90" title="Rotate right">⟳</button><button type="button" class="btn ghost sm" data-ph-reset>Reset</button></div>
+          <p class="muted tiny">Drag the photo to move it. Scroll to zoom.</p>
+        </div></div>`;
+    const cv = $('canvas', el), g = cv.getContext('2d'), Z = $('[name=pz]', el), F = $('[name=pf]', el), O = $('output', el);
+    const draw = (ctx, size) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0f1216'; ctx.fillRect(0, 0, size, size); if (!img) return;
+      const k = size / V, side = (st.r / 90) % 2 ? [img.height, img.width] : [img.width, img.height];
+      const base = Math.max(V / side[0], V / side[1]) * (1 + Math.abs(Math.sin(st.f * Math.PI / 180)));
+      ctx.translate(size / 2 + st.x * k, size / 2 + st.y * k); ctx.rotate((st.r + st.f) * Math.PI / 180); const sc = base * st.z * k; ctx.scale(sc, sc);
+      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, -img.width / 2, -img.height / 2);
+    };
+    const paint = () => { el.classList.toggle('has', !!img); draw(g, V * 2); Z.value = st.z; F.value = st.f; O.textContent = st.f + '°'; };
+    const touch = () => { dirty = true; paint(); };
+    const reset = () => Object.assign(st, { x: 0, y: 0, z: 1, r: 0, f: 0 });
+    const load = (blob, isNew) => new Promise((res) => {
+      const u = URL.createObjectURL(blob), im = new Image();
+      im.onload = () => { if (url) URL.revokeObjectURL(url); url = u; img = im; reset(); removed = false; if (isNew) { fresh = blob; dirty = true; } paint(); res(true); };
+      im.onerror = () => { URL.revokeObjectURL(u); toast('That picture couldn\'t be opened.', 'bad'); res(false); };
+      im.src = u;
+    });
+    const take = async (src) => {
+      if (src === undefined) return toast('Your browser blocked the clipboard. Click in this window and press Ctrl+V instead.', 'bad');
+      if (!src) return toast('No picture on the clipboard. Right-click a picture and choose "Copy image", then Paste.', 'bad');
+      try { await load(await toBlob(src), true); } catch (e) { toast('That site won\'t share its picture. Right-click it, choose "Copy image", then Paste.', 'bad'); }
+    };
+    let drag = null;
+    cv.onpointerdown = (e) => { if (!img) return; drag = { x: e.clientX - st.x, y: e.clientY - st.y }; cv.setPointerCapture(e.pointerId); cv.classList.add('grab'); };
+    cv.onpointermove = (e) => { if (!drag) return; st.x = e.clientX - drag.x; st.y = e.clientY - drag.y; touch(); };
+    cv.onpointerup = cv.onpointercancel = () => { drag = null; cv.classList.remove('grab'); };
+    cv.onwheel = (e) => { if (!img) return; e.preventDefault(); st.z = Math.min(5, Math.max(1, st.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); touch(); };
+    Z.oninput = () => { st.z = Number(Z.value); touch(); };
+    F.oninput = () => { st.f = Number(F.value); touch(); };
+    $$('[data-rot]', el).forEach((b) => (b.onclick = () => { st.r = (st.r + Number(b.dataset.rot) + 360) % 360; touch(); }));
+    $('[data-ph-reset]', el).onclick = () => { reset(); touch(); };
+    $('[data-ph-up]', el).onclick = async () => { const f = await pickFile(); if (f) take(f); };
+    $('[data-ph-paste]', el).onclick = async () => take(await clipSource());
+    $('[data-ph-rm]', el).onclick = () => { img = null; fresh = null; removed = true; dirty = true; paint(); };
+    paint();
+    return {
+      load, take,
+      get dirty() { return dirty; }, get removed() { return removed; }, get fresh() { return fresh; },
+      crop: () => new Promise((res) => { const out = document.createElement('canvas'); out.width = out.height = 640; draw(out.getContext('2d'), 640); out.toBlob(res, 'image/jpeg', 0.9); }),
+      done: () => { if (url) URL.revokeObjectURL(url); },
+    };
+  }
+
+  // The profile editor. `incoming` is a picture to start from (from 📷, Paste photo or Ctrl+V).
+  function editProfile(who, incoming) {
+    const pr = profileOf(who); const it = pr ? Object.assign({}, pr, { data: Object.assign({}, pr.data) }) : { section: 'profile', kind: 'profile', owner: who, title: who, data: {} };
+    const d = it.data, v = (k) => esc(d[k] || '');
+    const color = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : COLORS[who];
+    const t = (k, label, ph) => `<label>${label}<input name="${k}" value="${v(k)}" placeholder="${ph || ''}"></label>`;
+    modal(`<form class="form pf-form"><h3>${esc(who)}'s profile</h3>
+      <div class="pf-photo-ed" data-ph></div>
+      <div class="row2">${t('nickname', 'Name to show', who)}${t('slogan', 'Slogan', 'One step at a time')}</div>
+      <div class="row2"><label>Birthday<input type="date" name="birthday" value="${v('birthday')}"></label>${t('role', 'Role on the trip', '')}</div>
+      <label>Favourite colour<div class="swatches">${SWATCH.map((x) => `<button type="button" class="sw${x === color ? ' on' : ''}" data-sw="${x}" style="--c:${x}"></button>`).join('')}<input type="color" name="color" value="${color}"></div></label>
+      <div class="actions"><span class="grow"></span><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save profile</button></div></form>`,
+    (card, close) => {
+      const f = $('form', card);
+      const ph = photoWidget($('[data-ph]', f), initial(d.nickname || who), color);
+      if (incoming) ph.take(incoming);
+      else if (d.photo_src || it.image_url) toBlob(d.photo_src || it.image_url).then((b) => ph.load(b, false)).catch(() => {});
+      f.addEventListener('paste', (e) => { if (e.target.closest('input[type=text],input:not([type]),textarea') && !(e.clipboardData && [...e.clipboardData.items].some((x) => x.kind === 'file'))) return; e.preventDefault(); clipSource(e).then(ph.take); });
+      const pickColor = (x) => { f.elements.color.value = x; $$('[data-sw]', f).forEach((s) => s.classList.toggle('on', s.dataset.sw === x)); $('.crop-v', f).style.setProperty('--c', x); };
+      $$('[data-sw]', f).forEach((b) => (b.onclick = () => pickColor(b.dataset.sw)));
+      f.elements.color.oninput = () => pickColor(f.elements.color.value);
+      $('[data-close]', f).addEventListener('click', () => ph.done());
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        ['nickname', 'slogan', 'birthday', 'role', 'color'].forEach((k) => { const x = f.elements[k].value.trim(); d[k] = x || null; });
+        const btn = $('button.btn:not(.ghost)', f.querySelector('.actions')); btn.disabled = true; btn.textContent = 'Saving…';
+        try {
+          if (ph.removed) { it.image_url = null; d.photo_src = null; }
+          else if (ph.dirty) {
+            if (ph.fresh) d.photo_src = await uploadFile(ph.fresh);   // the original, so it can be re-positioned later
+            it.image_url = await uploadFile(await ph.crop());
+          }
+        } catch (err) { btn.disabled = false; btn.textContent = 'Save profile'; return toast('Photo upload failed: ' + err.message, 'bad'); }
+        ph.done(); close(); saveItem(it).then(() => { applyProfiles(); toast('Profile saved.', 'ok'); render(); });
       };
-      img.src = url;
     });
   }
 
-  // how: undefined = choose a file, true = Paste button, a paste event = Ctrl+V, 'adjust' = the saved original
+  // 📷, Paste photo and Ctrl+V on the profile page open the editor with the new picture.
   async function changePhoto(who, how) {
-    const pr = profileOf(who);
-    let src;
-    if (how === 'adjust') src = (pr && pr.data && pr.data.photo_src) || (pr && pr.image_url);
-    else if (how) { src = await clipSource(how === true ? null : how);
-      if (src === undefined) return toast('Your browser blocked the clipboard. Click the page and press Ctrl+V instead.', 'bad');
-      if (!src) return toast('No picture on the clipboard. Right-click a picture and choose "Copy image", then Paste.', 'bad'); }
-    else src = await pickFile();
-    if (!src) return;
-    let blob;
-    try { blob = await toBlob(src); } catch (e) {
-      if (typeof src === 'string' && how !== 'adjust') { const it = pr ? Object.assign({}, pr, { data: Object.assign({}, pr.data) }) : { section: 'profile', kind: 'profile', owner: who, title: who, data: {} };
-        it.image_url = src; it.data.photo_src = null; await saveItem(it); applyProfiles(); render(); return toast('That site won\'t let us edit its picture, so it\'s used as it is. Copy the image itself to position it.', 'bad'); }
-      return toast('That picture couldn\'t be opened.', 'bad');
-    }
-    const cropped = await cropper(blob); if (!cropped) return;
-    const it = pr ? Object.assign({}, pr, { data: Object.assign({}, pr.data) }) : { section: 'profile', kind: 'profile', owner: who, title: who, data: {} };
-    if (how !== 'adjust' || !it.data.photo_src) it.data.photo_src = await uploadFile(blob);   // keep the original so it can be re-positioned
-    it.image_url = await uploadFile(cropped);
-    await saveItem(it); applyProfiles(); render();
+    const src = how ? await clipSource(how === true ? null : how) : await pickFile();
+    if (how && src === undefined) return toast('Your browser blocked the clipboard. Click the page and press Ctrl+V instead.', 'bad');
+    if (how && !src) return toast('No picture on the clipboard. Right-click a picture and choose "Copy image", then Paste.', 'bad');
+    if (src) editProfile(who, src);
   }
+
 
   pages.overview = () => {
     const t = trip(); const left = Math.round((t.leaveD - todayUTC()) / 864e5);
@@ -1453,7 +1469,6 @@
     $$('[data-pf-edit]', root).forEach((b) => (b.onclick = () => editProfile(b.dataset.pfEdit)));
     $$('[data-pf-photo]', root).forEach((b) => (b.onclick = () => changePhoto(b.dataset.pfPhoto)));
     $$('[data-pf-paste]', root).forEach((b) => (b.onclick = () => changePhoto(b.dataset.pfPaste, true)));
-    $$('[data-pf-adjust]', root).forEach((b) => (b.onclick = () => changePhoto(b.dataset.pfAdjust, 'adjust')));
     $$('[data-buy]', root).forEach((b) => (b.onclick = () => { const it = findItem(b); if (!it) return; const d = Object.assign({}, it.data); d.buy = BUY_NEXT[d.buy || ''] || null; saveItem(Object.assign({}, it, { data: d })); }));
     $$('[data-pack]', root).forEach((b) => (b.onclick = () => { const it = findItem(b); if (!it) return; const d = Object.assign({}, it.data); d.packed = Object.assign({}, d.packed); d.packed[b.dataset.pack] = !d.packed[b.dataset.pack]; saveItem(Object.assign({}, it, { data: d })); }));
     $$('[data-edit]', root).forEach((e) => (e.onclick = (ev) => { if (ev.target.closest('a')) return; const it = findItem(e); if (it) editItem(it); }));
