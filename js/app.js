@@ -360,31 +360,24 @@
     const open = items((i) => i.kind === 'task' && !i.done && i.owner === who).sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
     const gear = listsIn('packing').flatMap((l) => itemsOf(l.id)).filter((i) => !nhtLends(i)), have = gear.filter((i) => i.data && i.data.packed && i.data.packed[who]).length;
     const logs = logsAll().filter((l) => l.owner === who), sum = (k) => logs.reduce((n, l) => n + (Number(l.data && l.data[k]) || 0), 0);
-    const field = (label, v) => (v ? `<div class="pf-f"><small>${label}</small><p>${esc(v)}</p></div>` : '');
-    const sizes = [['Shirt', d.shirt], ['Pants', d.pants], ['Shoe', d.shoe], ['Gloves', d.gloves], ['Height', d.height], ['Weight', d.weight]].filter(([, v]) => v);
     const empty = !pr || !Object.keys(d).length;
     return `<div class="pf-tabs">${PEOPLE.map((p) => `<a href="#/profile/${p}" class="${p === who ? 'on' : ''}" style="--c:${COLORS[p]}">${avatar(p, true)} ${p}</a>`).join('')}</div>
       <header class="pf-hero" style="--c:${c}">
         <div class="pf-photo" ${PHOTOS[who] ? `style="background-image:url('${esc(PHOTOS[who])}')"` : ''}>${PHOTOS[who] ? '' : esc(initial(who))}
           <button class="pf-cam" data-pf-photo="${who}" title="Change photo">📷</button></div>
         <div class="pf-id"><h1>${esc(d.nickname || who)}</h1>
-          <p class="pf-sub">${[d.nickname && d.nickname !== who ? who : '', age ? age + ' years old' : '', bcAge && bcAge !== age ? bcAge + ' at Base Camp' : '', d.home].filter(Boolean).map(esc).join(' · ')}</p>
+          <p class="pf-sub">${[d.nickname && d.nickname !== who ? who : '', age ? age + ' years old' : '', bcAge && bcAge !== age ? bcAge + ' at Base Camp' : ''].filter(Boolean).map(esc).join(' · ')}</p>
           ${d.slogan ? `<blockquote class="pf-slogan">“${esc(d.slogan)}”</blockquote>` : ''}
           ${d.role ? `<span class="pf-role">${esc(d.role)}</span>` : ''}</div>
         <button class="btn" data-pf-edit="${who}">Edit profile</button>
       </header>
-      ${empty ? `<div class="card muted">No profile yet. <button class="link" data-pf-edit="${who}">Fill it in</button>: photo, age, favourite colour, a slogan, and the sizes Norah needs for gear shopping.</div>` : ''}
+      ${empty ? `<div class="card muted">No profile yet. <button class="link" data-pf-edit="${who}">Fill it in</button>: photo, birthday, favourite colour and a slogan.</div>` : ''}
       <div class="pf-stats">
         <a class="card" href="#/tasks"><small>Open tasks</small><b>${open.length}</b><em>${open[0] ? esc(open[0].title) : 'Nothing open'}</em></a>
         <a class="card" href="#/packing"><small>Gear</small><b>${have} / ${gear.length}</b><em>${gear.length - have} still to get</em></a>
         <a class="card" href="#/training"><small>Training</small><b>${logs.length} sessions</b><em>${Math.round(sum('minutes') / 60)} h · ${sum('km').toFixed(0)} km · ${fmtNum(sum('gain'))} m climb</em></a>
       </div>
-      <div class="grid2">
-        <section class="card"><h4>About</h4>${field('Why I\'m doing this', d.why)}${field('Most excited about', d.excited)}${field('Biggest worry', d.worry)}${field('Favourite trail snack', d.snack)}${!(d.why || d.excited || d.worry || d.snack) ? '<p class="muted">Nothing yet.</p>' : ''}</section>
-        <section class="card"><h4>Sizes for gear shopping</h4>${sizes.length ? `<div class="pf-sizes">${sizes.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>` : '<p class="muted">Add sizes so whoever is shopping gets it right.</p>'}</section>
-        <section class="card"><h4>Health</h4>${field('Allergies', d.allergies)}${field('Medical notes', d.medical)}${field('Blood type', d.blood)}${!(d.allergies || d.medical || d.blood) ? '<p class="muted">Allergies and medical notes the guide should know about.</p>' : ''}</section>
-        <section class="card"><h4>Emergency contact</h4>${field('Name and phone', d.emergency)}${!d.emergency ? '<p class="muted">Someone at home to call if anything happens.</p>' : ''}</section>
-      </div>`;
+`;
   };
 
   function editProfile(who) {
@@ -392,15 +385,11 @@
     const d = it.data, v = (k) => esc(d[k] || '');
     const color = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : COLORS[who];
     const t = (k, label, ph) => `<label>${label}<input name="${k}" value="${v(k)}" placeholder="${ph || ''}"></label>`;
-    const ta = (k, label) => `<label>${label}<textarea name="${k}" rows="2">${v(k)}</textarea></label>`;
     modal(`<form class="form pf-form"><h3>${esc(who)}'s profile</h3>
       <div class="row2">${t('nickname', 'Name to show', who)}${t('slogan', 'Slogan', 'One step at a time')}</div>
-      <div class="row2"><label>Birthday<input type="date" name="birthday" value="${v('birthday')}"></label>${t('age', 'Or just your age', '')}</div>
-      <div class="row2">${t('role', 'Role on the trip', '')}${t('home', 'Home town', '')}</div>
+      <div class="row2"><label>Birthday<input type="date" name="birthday" value="${v('birthday')}"></label>${t('role', 'Role on the trip', '')}</div>
       <label>Favourite colour<div class="swatches">${SWATCH.map((x) => `<button type="button" class="sw${x === color ? ' on' : ''}" data-sw="${x}" style="--c:${x}"></button>`).join('')}<input type="color" name="color" value="${color}"></div></label>
-      <h5>About</h5>${ta('why', 'Why I\'m doing this')}${ta('excited', 'Most excited about')}${ta('worry', 'Biggest worry')}${t('snack', 'Favourite trail snack', '')}
-      <h5>Sizes</h5><div class="row3">${t('shirt', 'Shirt', 'M')}${t('pants', 'Pants', '32×32')}${t('shoe', 'Shoe', 'US 10')}</div><div class="row3">${t('gloves', 'Gloves', 'L')}${t('height', 'Height', '5′10″')}${t('weight', 'Weight', '160 lb')}</div>
-      <h5>Health and emergency</h5>${ta('allergies', 'Allergies')}${ta('medical', 'Medical notes')}<div class="row2">${t('blood', 'Blood type', '')}${t('emergency', 'Emergency contact (name and phone)', '')}</div>
+
       <div class="actions"><span class="grow"></span><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save profile</button></div></form>`,
     (card, close) => {
       const f = $('form', card);
@@ -408,9 +397,7 @@
       f.elements.color.oninput = () => $$('[data-sw]', f).forEach((x) => x.classList.toggle('on', x.dataset.sw === f.elements.color.value));
       f.onsubmit = (e) => {
         e.preventDefault();
-        ['nickname', 'slogan', 'birthday', 'age', 'role', 'home', 'color', 'why', 'excited', 'worry', 'snack', 'shirt', 'pants', 'shoe', 'gloves', 'height', 'weight', 'allergies', 'medical', 'blood', 'emergency']
-          .forEach((k) => { const x = f.elements[k].value.trim(); d[k] = x || null; });
-        if (d.age) d.age = Number(d.age) || null;
+        ['nickname', 'slogan', 'birthday', 'role', 'color'].forEach((k) => { const x = f.elements[k].value.trim(); d[k] = x || null; });
         close(); saveItem(it).then(() => { applyProfiles(); toast('Profile saved.', 'ok'); render(); });
       };
     });
