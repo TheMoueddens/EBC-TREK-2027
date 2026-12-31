@@ -50,12 +50,6 @@
         <p class="muted">The final price includes the extra night at Tengboche on the way down.</p>
       </div>
     </div>
-    <h3>What Larbi asked for, and what we got</h3>
-    <ul class="ticks">
-      <li><strong>A slower walk out.</strong> Done: a second night at Tengboche (Day 12), then Namche (Day 13) and a long last day to Lukla (Day 14).</li>
-      <li><strong>A buffer day in Kathmandu.</strong> Day 16 is held for Lukla flight delays. NHT transfers us to the airport on Day 17, ${t.day(17)}, about three hours before the Delhi flight.</li>
-      <li><strong>Lukla flights.</strong> In peak season (March to May) they may fly from Ramechhap instead of Kathmandu, a 3–4 hour drive each way; NHT arranges the transfers at no extra cost. If the return flight is cancelled, shared helicopter seats cost about $350–400 per person extra.</li>
-    </ul>
     <div class="grid2">
       <div><h3>Included</h3><ul class="ticks">
         <li>All ground transport in private vehicles, including airport transfers</li>

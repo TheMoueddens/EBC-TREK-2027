@@ -66,27 +66,31 @@
     ] },
 
     /* Packing: Nepal Hiking Team's equipment checklist (nepalhikingteam.com/equipment-checklist), with where to buy each item. */
-    { section: 'packing', title: 'General', owner: 'Norah', kind: 'pack', sort: 1, items: [
-      pk('Duffel or rucksack bag (NHT provides a 70 L duffel)', 0, null, 'nht'), pk('Day pack, 20–22 L', 0, null, 'home'), pk('Down jacket (LOANED by NHT, returned after)', 0, null, 'nht'), pk('Four-season sleeping bag, −20 °C (LOANED by NHT, returned after)', 0, null, 'nht'), pk('Sleeping-bag liner (not in NHT\'s list, but their bag comes without one)', 0, null, 'home'), pk('Extra batteries / power bank', 0, null, 'home'), pk('Chargers for devices', 0, null, 'home'), pk('Travel adapter, plug types C, D, M', 0, null, 'home'), pk('Bag covers (rain covers)', 0, null, 'nepal') ] },
-    { section: 'packing', title: 'Head', owner: 'Norah', kind: 'pack', sort: 2, items: [
+    { section: 'packing', title: 'General', owner: null, kind: 'pack', sort: 1, items: [
+      pk('Duffel or rucksack bag (NHT provides a 70 L duffel)', 0, null, 'nht'), pk('Day pack, 20–22 L', 0, null, 'home'), pk('Down jacket (LOANED by NHT, returned after)', 0, null, 'nht'), pk('Four-season sleeping bag, −20 °C (LOANED by NHT, returned after)', 0, null, 'nht'), pk('Sleeping-bag liner (not in NHT\'s list, but their bag comes without one)', 0, null, 'home'), pk('Bag covers (rain covers)', 0, null, 'nepal') ] },
+    { section: 'packing', title: 'Head', owner: null, kind: 'pack', sort: 2, items: [
       pk('Sun hat or scarf', 0, null, 'nepal'), pk('Light balaclava or warm fleece hat', 0, null, 'nepal'), pk('Sunglasses with UV protection', 0, null, 'home'), pk('Headband or ear covers', 0, null, 'nepal') ] },
-    { section: 'packing', title: 'Feet', owner: 'Norah', kind: 'pack', sort: 3, items: [
+    { section: 'packing', title: 'Feet', owner: null, kind: 'pack', sort: 3, items: [
       pk('Thin, lightweight inner socks', 0, null, 'home'), pk('Thick, warm wool hiking socks', 0, null, 'home'), pk('Hiking boots, insulated and waterproof (break them in)', 0, null, 'home'), pk('Camp shoes (sneakers or sandals)', 0, null, 'home'), pk('Gaiters', 0, null, 'nepal'), pk('Spare laces', 0, null, 'home'), pk('Microspikes (optional, winter only)', 0, null, 'nepal') ] },
-    { section: 'packing', title: 'Hands', owner: 'Norah', kind: 'pack', sort: 4, items: [
+    { section: 'packing', title: 'Hands', owner: null, kind: 'pack', sort: 4, items: [
       pk('Lightweight gloves', 0, null, 'home'), pk('Heavyweight gloves or mittens', 0, null, 'home'), pk('Hand warmers (optional)', 0, null, 'nepal') ] },
-    { section: 'packing', title: 'Lower body', owner: 'Norah', kind: 'pack', sort: 5, items: [
+    { section: 'packing', title: 'Lower body', owner: null, kind: 'pack', sort: 5, items: [
       pk('Underwear', 0, null, 'home'), pk('Hiking shorts', 0, null, 'home'), pk('Lightweight long pants', 0, null, 'home'), pk('Thermal bottoms, light and expedition weight', 0, null, 'home'), pk('Fleece pants', 0, null, 'nepal'), pk('Waterproof shell pants', 0, null, 'nepal') ] },
-    { section: 'packing', title: 'Upper body', owner: 'Norah', kind: 'pack', sort: 6, items: [
+    { section: 'packing', title: 'Upper body', owner: null, kind: 'pack', sort: 6, items: [
       pk('T-shirts', 0, null, 'home'), pk('Thermal tops, light and expedition weight', 0, null, 'home'), pk('Fleece jacket', 0, null, 'nepal'), pk('Waterproof shell jacket', 0, null, 'home'), pk('Fleece wind-stopper jacket (optional)', 0, null, 'nepal'), pk('Insulated vest', 0, null, 'nepal') ] },
-    { section: 'packing', title: 'Accessories', owner: 'Norah', kind: 'pack', sort: 7, items: [
-      pk('Headlamp with spare batteries', 0, null, 'home'), pk('First-aid kit (NHT\'s guide carries a basic one)', 0, null, 'home'), pk('Large plastic bags', 0, null, 'nepal'), pk('Trekking poles', 0, null, 'nepal'), pk('Water bottles', 0, null, 'home'), pk('Toiletries: small wash towel and toilet paper', 0, null, 'nepal'), pk('Lip balm', 0, null, 'home'), pk('Water purification tablets (optional, NHT provides on request)', 0, null, 'nht'), pk('Dry bags or Ziploc bags', 0, null, 'home'), pk('Earplugs', 0, null, 'home') ] },
-    { section: 'packing', title: 'Toiletries', owner: 'Norah', kind: 'pack', sort: 8, items: [
+    { section: 'packing', title: 'Accessories', owner: null, kind: 'pack', sort: 7, items: [
+      pk('First-aid kit (NHT\'s guide carries a basic one)', 0, null, 'home'), pk('Large plastic bags', 0, null, 'nepal'), pk('Trekking poles', 0, null, 'nepal'), pk('Toiletries: small wash towel and toilet paper', 0, null, 'nepal'), pk('Lip balm', 0, null, 'home'), pk('Dry bags or Ziploc bags', 0, null, 'home'), pk('Earplugs', 0, null, 'home') ] },
+    { section: 'packing', title: 'Electronics', owner: null, kind: 'pack', sort: 8, items: [
+      pk('Headlamp with spare batteries', 0, null, 'home'), pk('Extra batteries / power bank', 0, null, 'home'), pk('Chargers for devices', 0, null, 'home'), pk('Travel adapter, plug types C, D, M', 0, null, 'home'), pk('Camera with extra memory cards', 0, null, 'home') ] },
+    { section: 'packing', title: 'Food & water', owner: null, kind: 'pack', sort: 9, items: [
+      pk('Snacks and energy bars', 0, null, 'home'), pk('Water bottles', 0, null, 'home'), pk('Water purification tablets (optional, NHT provides on request)', 0, null, 'nht') ] },
+    { section: 'packing', title: 'Toiletries', owner: null, kind: 'pack', sort: 10, items: [
       pk('Personal care kit: toothbrush and paste, soap, nail cutter, small mirror', 0, null, 'home'), pk('Sunscreen, high SPF', 0, null, 'home'), pk('Moisturiser', 0, null, 'home') ] },
-    { section: 'packing', title: 'Personal hygiene', owner: 'Norah', kind: 'pack', sort: 9, items: [
+    { section: 'packing', title: 'Personal hygiene', owner: null, kind: 'pack', sort: 11, items: [
       pk('Wet wipes / baby wipes', 0, null, 'home'), pk('Tissues / toilet roll', 0, null, 'nepal'), pk('Antibacterial hand wash', 0, null, 'nepal'), pk('Blister plasters / moleskin', 0, null, 'home'), pk('Portable hand sanitizer', 0, null, 'home') ] },
-    { section: 'packing', title: 'Additional', owner: 'Norah', kind: 'pack', sort: 10, items: [
-      pk('Maps and trail guide (NHT gives everyone a pocket map)', 0, null, 'nht'), pk('Snacks and energy bars', 0, null, 'home'), pk('Camera with extra memory cards', 0, null, 'home'), pk('Notebook and pen', 0, null, 'home') ] },
-    { section: 'packing', title: 'Documents & money', owner: 'Larbi', kind: 'pack', sort: 11, items: [
+    { section: 'packing', title: 'Additional', owner: null, kind: 'pack', sort: 12, items: [
+      pk('Maps and trail guide (NHT gives everyone a pocket map)', 0, null, 'nht'), pk('Notebook and pen', 0, null, 'home') ] },
+    { section: 'packing', title: 'Documents & money', owner: null, kind: 'pack', sort: 13, items: [
       pk('Passport (valid past Nov 30, 2027)', 0), pk('$50 cash per person for the visa', 0), pk('Clean US dollar bills for exchange', 0),
       pk('Insurance card + 24-hour phone number on paper', 0), pk('Copies of passport, insurance and flights (paper + emailed)', 0), pk('Credit card', 0), pk('Spare passport photos ×4', 0) ] },
 
