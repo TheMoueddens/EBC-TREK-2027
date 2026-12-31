@@ -31,7 +31,7 @@ button{font:inherit;color:inherit}
 .side nav a:hover{background:#1a222b;color:var(--ink)}
 .side nav a.on{background:linear-gradient(90deg,rgba(110,174,223,.18),rgba(110,174,223,.06));color:var(--ink)} .side nav a.on i{color:var(--acc)}
 .me{border-top:1px solid var(--line2);padding:10px}
-.me a{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink)} .me a:hover{background:#1a222b}
+.me{display:flex;align-items:center;gap:4px} .me a{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink)} .me a:hover,.me a.on{background:#1a222b} .me .me-p{flex:1;min-width:0} .me .me-s{color:var(--ink3);font-size:16px;padding:8px 10px}
 .me b{display:block;font-size:14px} .me small{display:block;font-size:11.5px;color:var(--ok)} .me small.busy{color:var(--gold)} .me small.bad{color:var(--bad)} .me i{margin-left:auto;font-style:normal;color:var(--ink3)}
 .burger{display:none}
 
@@ -451,3 +451,28 @@ details.note[open]{padding-bottom:12px} details.note h3{margin-top:22px}
 .buy.b-nht{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
 .it.colhd{padding-top:0;padding-bottom:4px} .it.colhd .packers span{display:inline-block;width:24px;text-align:center;font-size:11px;font-weight:800}
 .buy-h{flex:none;width:112px;margin-left:8px;text-align:center;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+
+/* profile */
+.av.ph{background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--c)}
+.pf-tabs{display:flex;gap:8px;margin:30px 0 18px} .pf-tabs a{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);text-decoration:none;font-weight:600;font-size:13.5px}
+.pf-tabs a.on{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.pf-hero{display:flex;align-items:center;gap:28px;padding:30px;border-radius:var(--r);margin-bottom:18px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--c) 34%,transparent),transparent 60%),var(--card)}
+.pf-photo{position:relative;width:132px;height:132px;flex:none;border-radius:50%;background:var(--c) center/cover;display:grid;place-items:center;font-size:54px;font-weight:800;color:#0f1216;box-shadow:0 0 0 4px var(--c),0 10px 30px rgba(0,0,0,.4)}
+.pf-cam{position:absolute;right:2px;bottom:2px;width:38px;height:38px;border-radius:50%;border:2px solid var(--card);background:var(--card2);cursor:pointer;font-size:16px}
+.pf-cam:hover{background:var(--line)}
+.pf-id{flex:1;min-width:0} .pf-id h1{margin:0;font-size:36px;line-height:1.1} .pf-sub{margin:6px 0 0;color:var(--ink2)}
+.pf-slogan{margin:14px 0 0;padding:0;border:0;background:none;font-size:20px;font-style:italic;color:var(--c)}
+.pf-role{display:inline-block;margin-top:12px;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.pf-hero>.btn{align-self:flex-start}
+.pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.pf-stats a{text-decoration:none;color:var(--ink)} .pf-stats a:hover{border-color:var(--ink3)}
+.pf-stats small,.pf-f small,.pf-sizes small{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.pf-stats b{display:block;font-size:24px;margin:4px 0 2px} .pf-stats em{font-style:normal;font-size:12.5px;color:var(--ink3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-f{margin:0 0 12px} .pf-f p{margin:3px 0 0;white-space:pre-wrap}
+.pf-sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px} .pf-sizes b{font-size:17px}
+.pf-form h5{margin:16px 0 6px;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink3)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.swatches{display:flex;align-items:center;gap:8px;margin-top:6px} .sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.sw.on{border-color:#fff} .swatches input[type=color]{width:40px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+@media (max-width:900px){.pf-hero{flex-direction:column;text-align:center}.pf-stats,.row3{grid-template-columns:1fr}}

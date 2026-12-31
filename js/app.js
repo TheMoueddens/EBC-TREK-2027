@@ -6,7 +6,8 @@
   const { img: IMG, places: PLACES, days: DAYS, glossary: GLOSSARY, travel: TRAVEL } = window.EBC;
   const GUIDE = window.EBC_GUIDES;
   const PEOPLE = ['Larbi', 'Adam', 'Norah'];
-  const COLORS = { Larbi: '#6eaedf', Adam: '#62c79b', Norah: '#e48fc6' };
+  const BASE_COLORS = { Larbi: '#6eaedf', Adam: '#62c79b', Norah: '#e48fc6' };
+  const COLORS = Object.assign({}, BASE_COLORS), PHOTOS = {};
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
@@ -19,7 +20,9 @@
   const fmtNum = (n) => Number(n || 0).toLocaleString('en-US');
   const money = (n) => '$' + Math.round(Number(n || 0)).toLocaleString('en-US');
   const initial = (n) => (n || '?').slice(0, 1).toUpperCase();
-  const avatar = (n, sm) => `<span class="av${sm ? ' sm' : ''}" style="--c:${COLORS[n] || '#8b929c'}" title="${esc(n)}">${esc(initial(n))}</span>`;
+  const avatar = (n, sm) => PHOTOS[n]
+    ? `<span class="av ph${sm ? ' sm' : ''}" style="--c:${COLORS[n] || '#8b929c'};background-image:url('${esc(PHOTOS[n])}')" title="${esc(n)}"></span>`
+    : `<span class="av${sm ? ' sm' : ''}" style="--c:${COLORS[n] || '#8b929c'}" title="${esc(n)}">${esc(initial(n))}</span>`;
   const ago = (ts) => { const s = (Date.now() - new Date(ts)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; if (s < 604800) return Math.floor(s / 86400) + 'd ago'; return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const parseD = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
@@ -327,7 +330,7 @@
     ['Get ready', [['flights', 'Flights', '✈'], ['operator', 'Trekking company', '⚑'], ['budget', 'Budget', '$'], ['training', 'Training', '↗', 'Adam'], ['packing', 'Packing list', '▣', 'Norah'], ['medical', 'Medical & medication', '✚', 'Norah']]],
     ['Know before you go', [['expect', 'What to expect', '☼'], ['food', 'Food & nutrition', '◍'], ['culture', 'Culture & etiquette', '☸'], ['glossary', 'Places & words', 'Aa']]],
   ];
-  const TITLES = {}; NAV.forEach(([, a]) => a.forEach(([k, t]) => (TITLES[k] = t))); TITLES.settings = 'Settings';
+  const TITLES = {}; NAV.forEach(([, a]) => a.forEach(([k, t]) => (TITLES[k] = t))); TITLES.settings = 'Settings'; TITLES.profile = 'Profile';
   const HERO = { overview: 'everestKP', itinerary: 'park', tasks: 'prayerFlags', board: 'sherpa', flights: 'luklaRunway', operator: 'tengboche', budget: 'namcheMarket', training: 'thukla', packing: 'lodgeStreet', medical: 'pheriche', expect: 'lodge', food: 'dalbhat', culture: 'boudha', glossary: 'amaDablam', settings: 'pumori' };
 
   function pageHead(key, sub, owner) {
@@ -336,6 +339,87 @@
   }
 
   const pages = {};
+
+  // ── profiles: one item per person (section 'profile', owner = who) ──
+  const profileOf = (who) => S.items.find((i) => i.section === 'profile' && i.kind === 'profile' && i.owner === who);
+  function applyProfiles() {
+    PEOPLE.forEach((p) => { const pr = profileOf(p), d = (pr && pr.data) || {};
+      COLORS[p] = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : BASE_COLORS[p];
+      if (pr && pr.image_url) PHOTOS[p] = pr.image_url; else delete PHOTOS[p]; });
+    const me = $('.me'); if (me && S.me) me.innerHTML = meBlock();
+  }
+  const meBlock = () => `<a href="#/profile" data-nav="profile" class="me-p">${avatar(S.me)}<span><b>${esc(S.me)}</b><small id="sync">synced</small></span></a><a href="#/settings" data-nav="settings" class="me-s" title="Settings">⚙</a>`;
+  const SWATCH = ['#6eaedf', '#62c79b', '#e48fc6', '#f2c46d', '#f0a35e', '#e46f6f', '#a98ff0', '#5fd0d6'];
+  const ageOf = (d) => { if (d.birthday) { const b = parseD(d.birthday), t = todayUTC(); let a = t.getUTCFullYear() - b.getUTCFullYear(); if (t.getUTCMonth() < b.getUTCMonth() || (t.getUTCMonth() === b.getUTCMonth() && t.getUTCDate() < b.getUTCDate())) a--; return a; } return d.age || null; };
+  const ageOnTrek = (d) => { if (!d.birthday) return null; const b = parseD(d.birthday), t = trip().date(10); let a = t.getUTCFullYear() - b.getUTCFullYear(); if (t.getUTCMonth() < b.getUTCMonth() || (t.getUTCMonth() === b.getUTCMonth() && t.getUTCDate() < b.getUTCDate())) a--; return a; };
+
+  pages.profile = (arg) => {
+    const who = PEOPLE.includes(arg) ? arg : S.me;
+    const pr = profileOf(who), d = (pr && pr.data) || {}, c = COLORS[who];
+    const age = ageOf(d), bcAge = ageOnTrek(d);
+    const open = items((i) => i.kind === 'task' && !i.done && i.owner === who).sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
+    const gear = listsIn('packing').flatMap((l) => itemsOf(l.id)).filter((i) => !nhtLends(i)), have = gear.filter((i) => i.data && i.data.packed && i.data.packed[who]).length;
+    const logs = logsAll().filter((l) => l.owner === who), sum = (k) => logs.reduce((n, l) => n + (Number(l.data && l.data[k]) || 0), 0);
+    const field = (label, v) => (v ? `<div class="pf-f"><small>${label}</small><p>${esc(v)}</p></div>` : '');
+    const sizes = [['Shirt', d.shirt], ['Pants', d.pants], ['Shoe', d.shoe], ['Gloves', d.gloves], ['Height', d.height], ['Weight', d.weight]].filter(([, v]) => v);
+    const empty = !pr || !Object.keys(d).length;
+    return `<div class="pf-tabs">${PEOPLE.map((p) => `<a href="#/profile/${p}" class="${p === who ? 'on' : ''}" style="--c:${COLORS[p]}">${avatar(p, true)} ${p}</a>`).join('')}</div>
+      <header class="pf-hero" style="--c:${c}">
+        <div class="pf-photo" ${PHOTOS[who] ? `style="background-image:url('${esc(PHOTOS[who])}')"` : ''}>${PHOTOS[who] ? '' : esc(initial(who))}
+          <button class="pf-cam" data-pf-photo="${who}" title="Change photo">📷</button></div>
+        <div class="pf-id"><h1>${esc(d.nickname || who)}</h1>
+          <p class="pf-sub">${[d.nickname && d.nickname !== who ? who : '', age ? age + ' years old' : '', bcAge && bcAge !== age ? bcAge + ' at Base Camp' : '', d.home].filter(Boolean).map(esc).join(' · ')}</p>
+          ${d.slogan ? `<blockquote class="pf-slogan">“${esc(d.slogan)}”</blockquote>` : ''}
+          ${d.role ? `<span class="pf-role">${esc(d.role)}</span>` : ''}</div>
+        <button class="btn" data-pf-edit="${who}">Edit profile</button>
+      </header>
+      ${empty ? `<div class="card muted">No profile yet. <button class="link" data-pf-edit="${who}">Fill it in</button>: photo, age, favourite colour, a slogan, and the sizes Norah needs for gear shopping.</div>` : ''}
+      <div class="pf-stats">
+        <a class="card" href="#/tasks"><small>Open tasks</small><b>${open.length}</b><em>${open[0] ? esc(open[0].title) : 'Nothing open'}</em></a>
+        <a class="card" href="#/packing"><small>Gear</small><b>${have} / ${gear.length}</b><em>${gear.length - have} still to get</em></a>
+        <a class="card" href="#/training"><small>Training</small><b>${logs.length} sessions</b><em>${Math.round(sum('minutes') / 60)} h · ${sum('km').toFixed(0)} km · ${fmtNum(sum('gain'))} m climb</em></a>
+      </div>
+      <div class="grid2">
+        <section class="card"><h4>About</h4>${field('Why I\'m doing this', d.why)}${field('Most excited about', d.excited)}${field('Biggest worry', d.worry)}${field('Favourite trail snack', d.snack)}${!(d.why || d.excited || d.worry || d.snack) ? '<p class="muted">Nothing yet.</p>' : ''}</section>
+        <section class="card"><h4>Sizes for gear shopping</h4>${sizes.length ? `<div class="pf-sizes">${sizes.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>` : '<p class="muted">Add sizes so whoever is shopping gets it right.</p>'}</section>
+        <section class="card"><h4>Health</h4>${field('Allergies', d.allergies)}${field('Medical notes', d.medical)}${field('Blood type', d.blood)}${!(d.allergies || d.medical || d.blood) ? '<p class="muted">Allergies and medical notes the guide should know about.</p>' : ''}</section>
+        <section class="card"><h4>Emergency contact</h4>${field('Name and phone', d.emergency)}${!d.emergency ? '<p class="muted">Someone at home to call if anything happens.</p>' : ''}</section>
+      </div>`;
+  };
+
+  function editProfile(who) {
+    const pr = profileOf(who); const it = pr ? Object.assign({}, pr, { data: Object.assign({}, pr.data) }) : { section: 'profile', kind: 'profile', owner: who, title: who, data: {} };
+    const d = it.data, v = (k) => esc(d[k] || '');
+    const color = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : COLORS[who];
+    const t = (k, label, ph) => `<label>${label}<input name="${k}" value="${v(k)}" placeholder="${ph || ''}"></label>`;
+    const ta = (k, label) => `<label>${label}<textarea name="${k}" rows="2">${v(k)}</textarea></label>`;
+    modal(`<form class="form pf-form"><h3>${esc(who)}'s profile</h3>
+      <div class="row2">${t('nickname', 'Name to show', who)}${t('slogan', 'Slogan', 'One step at a time')}</div>
+      <div class="row2"><label>Birthday<input type="date" name="birthday" value="${v('birthday')}"></label>${t('age', 'Or just your age', '')}</div>
+      <div class="row2">${t('role', 'Role on the trip', '')}${t('home', 'Home town', '')}</div>
+      <label>Favourite colour<div class="swatches">${SWATCH.map((x) => `<button type="button" class="sw${x === color ? ' on' : ''}" data-sw="${x}" style="--c:${x}"></button>`).join('')}<input type="color" name="color" value="${color}"></div></label>
+      <h5>About</h5>${ta('why', 'Why I\'m doing this')}${ta('excited', 'Most excited about')}${ta('worry', 'Biggest worry')}${t('snack', 'Favourite trail snack', '')}
+      <h5>Sizes</h5><div class="row3">${t('shirt', 'Shirt', 'M')}${t('pants', 'Pants', '32×32')}${t('shoe', 'Shoe', 'US 10')}</div><div class="row3">${t('gloves', 'Gloves', 'L')}${t('height', 'Height', '5′10″')}${t('weight', 'Weight', '160 lb')}</div>
+      <h5>Health and emergency</h5>${ta('allergies', 'Allergies')}${ta('medical', 'Medical notes')}<div class="row2">${t('blood', 'Blood type', '')}${t('emergency', 'Emergency contact (name and phone)', '')}</div>
+      <div class="actions"><span class="grow"></span><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save profile</button></div></form>`,
+    (card, close) => {
+      const f = $('form', card);
+      $$('[data-sw]', f).forEach((b) => (b.onclick = () => { f.elements.color.value = b.dataset.sw; $$('[data-sw]', f).forEach((x) => x.classList.toggle('on', x === b)); }));
+      f.elements.color.oninput = () => $$('[data-sw]', f).forEach((x) => x.classList.toggle('on', x.dataset.sw === f.elements.color.value));
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        ['nickname', 'slogan', 'birthday', 'age', 'role', 'home', 'color', 'why', 'excited', 'worry', 'snack', 'shirt', 'pants', 'shoe', 'gloves', 'height', 'weight', 'allergies', 'medical', 'blood', 'emergency']
+          .forEach((k) => { const x = f.elements[k].value.trim(); d[k] = x || null; });
+        if (d.age) d.age = Number(d.age) || null;
+        close(); saveItem(it).then(() => { applyProfiles(); toast('Profile saved.', 'ok'); render(); });
+      };
+    });
+  }
+  async function changePhoto(who) {
+    const url = await pickImage(); if (!url) return;
+    const pr = profileOf(who); const it = pr ? Object.assign({}, pr, { data: Object.assign({}, pr.data) }) : { section: 'profile', kind: 'profile', owner: who, title: who, data: {} };
+    it.image_url = url; await saveItem(it); applyProfiles(); render();
+  }
 
   pages.overview = () => {
     const t = trip(); const left = Math.round((t.leaveD - todayUTC()) / 864e5);
@@ -1249,7 +1333,7 @@
     $('#app').innerHTML = `
       <aside class="side"><a class="brand" href="#/overview"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M1 27 L14 8 L20 16 L26 6 L39 27 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M23 10.5 L26 6 L29 10.5" fill="currentColor"/></svg><span><b>EBC 2027</b><small>${left} days to go</small></span></a>
         <nav>${NAV.map(([g, arr]) => `<div class="ng"><div class="ngt">${g}</div>${arr.map(([k, tl, ic, own]) => `<a href="#/${k}" data-nav="${k}"><i>${ic}</i><span>${tl}</span>${own ? `<em style="--c:${COLORS[own]}">${own[0]}</em>` : ''}</a>`).join('')}</div>`).join('')}</nav>
-        <div class="me"><a href="#/settings" data-nav="settings">${avatar(S.me)}<span><b>${esc(S.me)}</b><small id="sync">synced</small></span><i>⚙</i></a></div></aside>
+        <div class="me">${meBlock()}</div></aside>
       <button class="burger" aria-label="Menu">☰</button>
       <main id="main"></main>`;
     $('.burger').onclick = () => document.body.classList.toggle('nav-open');
@@ -1260,6 +1344,7 @@
     if (!$('.side')) shell();
     parseRoute();
     $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === route.page));
+    applyProfiles();
     const main = $('#main'); main.innerHTML = pages[route.page](route.arg);
     document.title = (TITLES[route.page] || 'EBC 2027') + ' · EBC Trek 2027';
     bind(main); updateSync();
@@ -1270,7 +1355,7 @@
     const main = $('#main'); if (!main) return;
     const ae = document.activeElement; if (ae && main.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.value) return;
     const y = window.scrollY; const focusList = ae && ae.closest && ae.closest('[data-list]') && ae.closest('[data-list]').dataset.list;
-    main.innerHTML = pages[route.page](route.arg);
+    applyProfiles(); main.innerHTML = pages[route.page](route.arg);
     bind(main); window.scrollTo(0, y); updateSync();
     if (focusList) { const inp = $(`[data-list="${focusList}"] .adder input`); if (inp) inp.focus(); }
   }
@@ -1280,6 +1365,8 @@
 
   function bind(root) {
     $$('.cb', root).forEach((cb) => (cb.onchange = () => { const it = findItem(cb); if (it) saveItem(Object.assign({}, it, { done: cb.checked })); }));
+    $$('[data-pf-edit]', root).forEach((b) => (b.onclick = () => editProfile(b.dataset.pfEdit)));
+    $$('[data-pf-photo]', root).forEach((b) => (b.onclick = () => changePhoto(b.dataset.pfPhoto)));
     $$('[data-buy]', root).forEach((b) => (b.onclick = () => { const it = findItem(b); if (!it) return; const d = Object.assign({}, it.data); d.buy = BUY_NEXT[d.buy || ''] || null; saveItem(Object.assign({}, it, { data: d })); }));
     $$('[data-pack]', root).forEach((b) => (b.onclick = () => { const it = findItem(b); if (!it) return; const d = Object.assign({}, it.data); d.packed = Object.assign({}, d.packed); d.packed[b.dataset.pack] = !d.packed[b.dataset.pack]; saveItem(Object.assign({}, it, { data: d })); }));
     $$('[data-edit]', root).forEach((e) => (e.onclick = (ev) => { if (ev.target.closest('a')) return; const it = findItem(e); if (it) editItem(it); }));
@@ -1309,7 +1396,7 @@
     const ex = $('[data-export]', root); if (ex) ex.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = 'ebc-trek-backup-' + isoD(todayUTC()) + '.json'; a.click(); };
     const so = $('[data-signout]', root); if (so) so.onclick = () => signOut();
   }
-  function softRenderForce() { const main = $('#main'); const y = window.scrollY; main.innerHTML = pages[route.page](route.arg); bind(main); window.scrollTo(0, y); }
+  function softRenderForce() { applyProfiles(); const main = $('#main'); const y = window.scrollY; main.innerHTML = pages[route.page](route.arg); bind(main); window.scrollTo(0, y); }
 
   // ── login ──────────────────────────────────────────────────────────────
   async function loginScreen(msg) {
