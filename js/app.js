@@ -356,7 +356,7 @@
   pages.profile = (arg) => {
     const who = PEOPLE.includes(arg) ? arg : S.me;
     const pr = profileOf(who), d = (pr && pr.data) || {}, c = COLORS[who];
-    const age = ageOf(d), bcAge = ageOnTrek(d);
+
     const open = items((i) => i.kind === 'task' && !i.done && i.owner === who).sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
     const gear = listsIn('packing').flatMap((l) => itemsOf(l.id)).filter((i) => !nhtLends(i)), have = gear.filter((i) => i.data && i.data.packed && i.data.packed[who]).length;
     const logs = logsAll().filter((l) => l.owner === who), sum = (k) => logs.reduce((n, l) => n + (Number(l.data && l.data[k]) || 0), 0);
@@ -366,7 +366,7 @@
         <div class="pf-photo" ${PHOTOS[who] ? `style="background-image:url('${esc(PHOTOS[who])}')"` : ''}>${PHOTOS[who] ? '' : esc(initial(who))}
           <button class="pf-cam" data-pf-photo="${who}" title="Change photo">📷</button></div>
         <div class="pf-id"><h1>${esc(d.nickname || who)}</h1>
-          <p class="pf-sub">${[d.nickname && d.nickname !== who ? who : '', age ? age + ' years old' : '', bcAge && bcAge !== age ? bcAge + ' at Base Camp' : ''].filter(Boolean).map(esc).join(' · ')}</p>
+          ${d.nickname && d.nickname !== who ? `<p class="pf-sub">${esc(who)}</p>` : ''}
           ${d.slogan ? `<blockquote class="pf-slogan">“${esc(d.slogan)}”</blockquote>` : ''}
           ${d.role ? `<span class="pf-role">${esc(d.role)}</span>` : ''}</div>
         <button class="btn" data-pf-edit="${who}">Edit profile</button>
