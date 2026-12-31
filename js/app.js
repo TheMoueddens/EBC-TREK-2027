@@ -410,7 +410,7 @@
           <label>New password (8+ characters)<input type="password" name="new" required minlength="8" autocomplete="new-password"></label><p class="muted">Everyone else will be signed out and needs the new password.</p><button class="btn">Change password</button></form>
         <div class="card"><h4>Sign out</h4><p class="muted">Signed in as ${esc(S.me)}${DEMO ? ' (demo mode)' : ''} on this device. Sign out to switch to someone else, or before you hand the computer over.</p>
           <button class="btn ghost" data-signout>Sign out</button>
-          <p class="muted tiny" style="margin-top:14px">${S.lists.length} lists · ${S.items.length} items${lastSync ? ' · synced ' + ago(lastSync) : ''}. <button type="button" class="link" data-export>Download a backup</button></p></div>
+          </div>
       </div>` : ''}
 `;
   };
@@ -1493,7 +1493,6 @@
     if (comp) { let att = null; $('[data-attach]', comp).onclick = async () => { att = await pickImage(); $('.attached', comp).textContent = att ? 'Photo attached ✓' : ''; };
       comp.onsubmit = (e) => { e.preventDefault(); const body = comp.body.value.trim(); if (!body) return; saveItem({ section: 'board', kind: 'message', body, url: safeUrl(comp.url.value.trim()) || null, image_url: att, data: {} }); comp.reset(); att = null; }; }
     const pw = $('[data-setpw]', root); if (pw) pw.onsubmit = async (e) => { e.preventDefault(); try { await rpc('ebc_change_password', { p_old: pw.old.value, p_new: pw.new.value }); pw.reset(); toast('Password changed. Share the new one with the others.', 'ok'); } catch (err) { toast(/bad_password/.test(err.message) ? 'The current password is wrong.' : err.message, 'bad'); } };
-    const ex = $('[data-export]', root); if (ex) ex.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = 'ebc-trek-backup-' + isoD(todayUTC()) + '.json'; a.click(); };
     const so = $('[data-signout]', root); if (so) so.onclick = () => signOut();
   }
   function softRenderForce() { applyProfiles(); const main = $('#main'); const y = window.scrollY; main.innerHTML = pages[route.page](route.arg); bind(main); window.scrollTo(0, y); }
