@@ -435,3 +435,5 @@ details.note[open]{padding-bottom:12px} details.note h3{margin-top:22px}
 .trip-g.stay{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
 .fare{display:grid;grid-template-columns:1fr 1fr 2fr;gap:14px;margin-bottom:22px} .fare small{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink3);font-weight:700} .fare b{font-size:13.5px;font-weight:600}
 @media (max-width:900px){.booked,.fare{grid-template-columns:1fr}}
+
+.addr{margin-top:6px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:12.5px;user-select:all}.addr small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin-bottom:2px;user-select:none}

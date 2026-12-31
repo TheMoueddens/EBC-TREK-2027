@@ -8,7 +8,8 @@
         <h4>Before we fly</h4>
         <ul class="ticks">
           <li><strong>India e-Visa for all three.</strong> US passports need one for the Delhi stay. Apply 1 to 3 months ahead, and only on the official site: <a href="https://indianvisaonline.gov.in/evisa/" target="_blank" rel="noopener">indianvisaonline.gov.in</a>. Look-alike sites charge extra.</li>
-          <li><strong>Nepal visa on arrival</strong>, $50 cash each for 30 days. Fill in the online form a few days before.</li>
+          <li><strong>Nepal visa on arrival</strong>, $50 cash (USD) each for 30 days. Fill in the <a href="https://nepaliport.immigration.gov.np/" target="_blank" rel="noopener">online form</a> no more than 15 days before landing: it's deleted after 15 days. Passports need 6 months' validity and a blank page. NHT's guide: <a href="https://www.nepalhikingteam.com/nepal-visa-information" target="_blank" rel="noopener">Nepal visa information</a>.
+            <div class="addr"><small>Local address for the form</small>Woodapple Hotel and Spa · House No 91 · Kaldhara Marga · Ward No 16 · Kathmandu Municipality · Kathmandu District</div></li>
           <li><strong>No visa for Istanbul.</strong> Both changes stay airside; just follow the "Transfer" signs.</li>
           <li><strong>Tell NHT</strong> we land at <strong>06:05</strong> and ask for an early hotel check-in.</li>
           <li><strong>Seats together:</strong> pick them in Turkish's Manage Booking now, and check in online 24 hours before each flight.</li>
@@ -37,7 +38,8 @@
         <p><strong>Ganga Raj Thapa</strong>, co-founder and managing director<br>
         <a href="mailto:sales@nepalhikingteam.com">sales@nepalhikingteam.com</a> · +977-01-4389212<br>
         <a href="https://www.nepalhikingteam.com" target="_blank" rel="noopener">nepalhikingteam.com</a></p>
-        <p class="muted">Mobile numbers are in Larbi's email from Ganga.</p>
+        <p><strong>24-hour emergency:</strong> Ganga <a href="tel:+9779851058678">+977 98510 58678</a> · Balaram <a href="tel:+9779851058667">+977 98510 58667</a></p>
+        <p class="muted">Save both numbers in every phone, and write them on the insurance card.</p>
       </div>
       <div class="panel">
         <h4>The price</h4>
@@ -112,7 +114,8 @@ You can't train for altitude in Florida. Accept that and respect the acclimatiza
   };
 
   g.packing = (t) => `
-    <p class="lead">Two bags: a <strong>duffel</strong> the porters carry (NHT lends it) and a <strong>daypack</strong> you carry. Your suitcase stays at the Kathmandu hotel. Lukla flights usually allow about <strong>15 kg per person including hand luggage</strong>. Confirm with NHT.</p>
+    <p class="lead">Two bags: a <strong>duffel</strong> the porters carry (NHT lends it) and a <strong>daypack</strong> you carry. Your suitcase stays at the Kathmandu hotel. Lukla flights usually allow about <strong>15 kg per person including hand luggage</strong>. Confirm with NHT. A porter carries up to 25 kg for two trekkers, so keep each duffel to about <strong>12 kg</strong>.</p>
+    <div class="callout"><h4>Nepal Hiking Team's packing list</h4><p>NHT's own <a href="https://www.nepalhikingteam.com/equipment-checklist" target="_blank" rel="noopener">equipment checklist</a> goes category by category. They provide a <strong>70-litre duffel</strong>, a <strong>down jacket</strong> and a <strong>four-season sleeping bag</strong> rated to −20 °C (both returned after the trek), a trekking map, and a basic first-aid kit with the guide. No sleeping-bag liner, so bring your own. Nepal's plugs are types C, D and M: pack an adapter.</p></div>
     <div class="grid3">
       <div class="panel"><h4>Layering, the core idea</h4><p><strong>Base</strong> (merino against skin) → <strong>mid</strong> (fleece) → <strong>insulation</strong> (down, loaned) → <strong>shell</strong> (wind and rain). Mornings at Lobuche are −10 °C, and middays at Phakding are 20 °C. You add and remove layers all day.</p></div>
       <div class="panel"><h4>Buy at home</h4><p>Anything that has to fit: <strong>boots</strong> (break them in for 50+ miles), socks, base layers, pants, gloves and sunglasses.</p></div>
@@ -152,7 +155,8 @@ You can't train for altitude in Florida. Accept that and respect the acclimatiza
       </ul></div>
     </div>
     <h3>Insurance</h3>
-    <p>It must <strong>name trekking up to 6,000 m and helicopter evacuation</strong>. Plain travel insurance stops at about 4,500 m, below most of your trek. NHT coordinates a rescue, and your insurer pays for it. Keep the policy number and the 24-hour phone number on paper in every pack.</p>`;
+    <p>It must <strong>name trekking up to 6,000 m and helicopter evacuation</strong>. Plain travel insurance stops at about 4,500 m, below most of your trek. NHT coordinates a rescue, and your insurer pays for it. Keep the policy number and the 24-hour phone number on paper in every pack.</p>
+    <p>NHT's <a href="https://www.nepalhikingteam.com/travel-insurance" target="_blank" rel="noopener">travel insurance guide</a> asks for cover <strong>up to 6,000 m</strong> (Kala Patthar is 5,545 m) including helicopter evacuation, medical and hospital care, and trip cancellation. For US travellers they suggest <strong>World Nomads (Explore plan, level 3)</strong>, Tugo, Blue Cross, BHTP, Travelex or InsureMyTrip. NHT doesn't sell insurance; read the altitude clause before you buy.</p>`;
 
   g.expect = (t) => `
     <div class="grid2">
