@@ -151,6 +151,27 @@
       inp.click();
     });
   }
+  // Paste a photo: an image copied to the clipboard (right-click → Copy image, or a
+  // screenshot), or a copied link to an image. Ctrl+V also works while a photo box is open.
+  async function pasteImage(ev) {
+    try {
+      const dt = ev && ev.clipboardData;
+      if (dt) {
+        const f = [...dt.items].find((x) => x.kind === 'file' && /^image\//.test(x.type));
+        if (f) return await uploadFile(f.getAsFile());
+        const t = dt.getData('text').trim(); if (/^https?:\/\/\S+$/i.test(t)) return t;
+        return null;
+      }
+      if (navigator.clipboard && navigator.clipboard.read) {
+        const all = await navigator.clipboard.read();
+        for (const c of all) { const ty = c.types.find((x) => /^image\//.test(x)); if (ty) { const b = await c.getType(ty); return await uploadFile(new File([b], 'pasted.' + (ty.split('/')[1] || 'png'), { type: ty })); } }
+        for (const c of all) if (c.types.includes('text/plain')) { const t = (await (await c.getType('text/plain')).text()).trim(); if (/^https?:\/\/\S+$/i.test(t)) return t; }
+      } else if (navigator.clipboard && navigator.clipboard.readText) {
+        const t = (await navigator.clipboard.readText()).trim(); if (/^https?:\/\/\S+$/i.test(t)) return t;
+      }
+      toast('No picture on the clipboard. Right-click a picture and choose "Copy image", then Paste.', 'bad'); return null;
+    } catch (e) { toast('Your browser blocked the clipboard. Click in the page and press Ctrl+V instead.', 'bad'); return null; }
+  }
   async function uploadFile(f) {
     toast('Uploading photo…');
     const bmp = await createImageBitmap(f).catch(() => null);
@@ -213,7 +234,7 @@
         ${flight}
         <label>Notes<textarea name="body" rows="${k === 'card' ? 4 : 3}">${esc(it.body || '')}</textarea></label>
         <label>Link<input name="url" type="url" value="${esc(it.url || '')}" placeholder="https://"></label>
-        ${k !== 'budget' ? `<div class="imgfield"><label>Photo</label><div class="imgrow">${it.image_url ? `<img src="${esc(it.image_url)}" alt="">` : ''}<button type="button" class="btn ghost sm" data-up>Upload photo</button><input name="image_url" value="${esc(it.image_url || '')}" placeholder="…or paste an image URL"></div></div>` : ''}
+        ${k !== 'budget' ? `<div class="imgfield"><label>Photo</label><div class="imgrow">${it.image_url ? `<img src="${esc(it.image_url)}" alt="">` : ''}<button type="button" class="btn ghost sm" data-up>Upload photo</button><button type="button" class="btn ghost sm" data-paste>Paste</button><input name="image_url" value="${esc(it.image_url || '')}" placeholder="…or paste an image URL"></div></div>` : ''}
         <div class="row2">
           ${k !== 'message' ? `<label>Owner<select name="owner">${ppl}</select></label>` : ''}
           ${k === 'task' || k === 'check' ? `<label>Due<input type="date" name="due" value="${esc(it.due || '')}"></label>` : ''}
@@ -231,7 +252,10 @@
       </form>`;
     modal(html, (card, close) => {
       const f = $('form', card);
-      const up = $('[data-up]', f); if (up) up.onclick = async () => { const u = await pickImage(); if (u) { f.elements.image_url.value = u; const row = $('.imgrow', f); const im = $('img', row) || row.insertBefore(document.createElement('img'), row.firstChild); im.src = u; } };
+      const setImg = (u) => { if (!u) return; f.elements.image_url.value = u; const row = $('.imgrow', f); const im = $('img', row) || row.insertBefore(document.createElement('img'), row.firstChild); im.src = u; };
+      const up = $('[data-up]', f); if (up) up.onclick = async () => setImg(await pickImage());
+      const pa = $('[data-paste]', f); if (pa) { pa.onclick = async () => setImg(await pasteImage());
+        f.addEventListener('paste', async (e) => { if (e.target.closest('input:not([name=image_url]),textarea') && !(e.clipboardData && [...e.clipboardData.items].some((x) => x.kind === 'file'))) return; e.preventDefault(); setImg(await pasteImage(e)); }); }
       const del = $('[data-del]', f); if (del) del.onclick = () => { close(); deleteItem(it.id); };
       f.onsubmit = (e) => {
         e.preventDefault(); const E = f.elements; const v = (n) => (E[n] ? E[n].value.trim() : undefined);
@@ -364,12 +388,12 @@
     return `<div class="pf-tabs">${PEOPLE.map((p) => `<a href="#/profile/${p}" class="${p === who ? 'on' : ''}" style="--c:${COLORS[p]}">${avatar(p, true)} ${p}</a>`).join('')}</div>
       <header class="pf-hero" style="--c:${c}">
         <div class="pf-photo" ${PHOTOS[who] ? `style="background-image:url('${esc(PHOTOS[who])}')"` : ''}>${PHOTOS[who] ? '' : esc(initial(who))}
-          <button class="pf-cam" data-pf-photo="${who}" title="Change photo">📷</button></div>
+          <button class="pf-cam" data-pf-photo="${who}" title="Upload a photo">📷</button></div>
         <div class="pf-id"><h1>${esc(d.nickname || who)}</h1>
           ${d.nickname && d.nickname !== who ? `<p class="pf-sub">${esc(who)}</p>` : ''}
           ${d.slogan ? `<blockquote class="pf-slogan">“${esc(d.slogan)}”</blockquote>` : ''}
           ${d.role ? `<span class="pf-role">${esc(d.role)}</span>` : ''}</div>
-        <button class="btn" data-pf-edit="${who}">Edit profile</button>
+        <div class="pf-acts"><button class="btn" data-pf-edit="${who}">Edit profile</button><button class="btn ghost" data-pf-paste="${who}" title="Paste a picture you copied (or press Ctrl+V)">Paste photo</button></div>
       </header>
       ${empty ? `<div class="card muted">No profile yet. <button class="link" data-pf-edit="${who}">Fill it in</button>: photo, birthday, favourite colour and a slogan.</div>` : ''}
       <div class="pf-stats">
@@ -402,8 +426,8 @@
       };
     });
   }
-  async function changePhoto(who) {
-    const url = await pickImage(); if (!url) return;
+  async function changePhoto(who, how) {
+    const url = how ? await pasteImage(how === true ? null : how) : await pickImage(); if (!url) return;
     const pr = profileOf(who); const it = pr ? Object.assign({}, pr, { data: Object.assign({}, pr.data) }) : { section: 'profile', kind: 'profile', owner: who, title: who, data: {} };
     it.image_url = url; await saveItem(it); applyProfiles(); render();
   }
@@ -1354,6 +1378,7 @@
     $$('.cb', root).forEach((cb) => (cb.onchange = () => { const it = findItem(cb); if (it) saveItem(Object.assign({}, it, { done: cb.checked })); }));
     $$('[data-pf-edit]', root).forEach((b) => (b.onclick = () => editProfile(b.dataset.pfEdit)));
     $$('[data-pf-photo]', root).forEach((b) => (b.onclick = () => changePhoto(b.dataset.pfPhoto)));
+    $$('[data-pf-paste]', root).forEach((b) => (b.onclick = () => changePhoto(b.dataset.pfPaste, true)));
     $$('[data-buy]', root).forEach((b) => (b.onclick = () => { const it = findItem(b); if (!it) return; const d = Object.assign({}, it.data); d.buy = BUY_NEXT[d.buy || ''] || null; saveItem(Object.assign({}, it, { data: d })); }));
     $$('[data-pack]', root).forEach((b) => (b.onclick = () => { const it = findItem(b); if (!it) return; const d = Object.assign({}, it.data); d.packed = Object.assign({}, d.packed); d.packed[b.dataset.pack] = !d.packed[b.dataset.pack]; saveItem(Object.assign({}, it, { data: d })); }));
     $$('[data-edit]', root).forEach((e) => (e.onclick = (ev) => { if (ev.target.closest('a')) return; const it = findItem(e); if (it) editItem(it); }));
@@ -1430,6 +1455,11 @@
     }
   }
 
+  document.addEventListener('paste', (e) => {
+    if (route.page !== 'profile' || $('#modal.show form') || (e.target.closest && e.target.closest('input,textarea'))) return;
+    if (!e.clipboardData || ![...e.clipboardData.items].some((x) => x.kind === 'file' && /^image\//.test(x.type))) return;
+    e.preventDefault(); changePhoto(PEOPLE.includes(route.arg) ? route.arg : S.me, e);
+  });
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   setInterval(() => { if (token && S.me && document.visibilityState === 'visible') refresh(true); }, 20000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && token && S.me) refresh(true); });
