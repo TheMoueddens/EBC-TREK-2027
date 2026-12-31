@@ -76,6 +76,7 @@
         const d = load(); const me = localStorage.getItem('ebc.demo.me') || 'Larbi';
         switch (fn) {
           case 'ebc_members': return d.settings.members;
+          case 'ebc_faces': { const o = {}; d.items.filter((i) => i.section === 'profile' && i.kind === 'profile' && i.owner).forEach((i) => (o[i.owner] = { photo: i.image_url || null, color: (i.data && i.data.color) || null })); return o; }
           case 'ebc_login': if (a.p_password !== 'demo') { const e = new Error('bad_login'); throw e; } localStorage.setItem('ebc.demo.me', a.p_member); return { token: 'demo', member: a.p_member };
           case 'ebc_logout': return null;
           case 'ebc_state': return { me, settings: d.settings, lists: d.lists, items: d.items, server_time: now() };
@@ -1506,6 +1507,11 @@
   // ── login ──────────────────────────────────────────────────────────────
   async function loginScreen(msg) {
     let members = PEOPLE; try { members = await api.rpc('ebc_members', {}) || PEOPLE; } catch (e) { /* offline: default list */ }
+    // Photos and colours for the sign-in screen (falls back to what this device remembers).
+    try { const f = await api.rpc('ebc_faces', {}) || {};
+      PEOPLE.forEach((n) => { const x = f[n]; if (!x) return; if (x.photo) PHOTOS[n] = x.photo; else delete PHOTOS[n]; if (/^#[0-9a-f]{6}$/i.test(x.color || '')) COLORS[n] = x.color; });
+      localStorage.setItem(FACES_KEY, JSON.stringify({ colors: COLORS, photos: PHOTOS }));
+    } catch (e) { /* ebc-faces.sql not run yet, or offline */ }
     const last = localStorage.getItem('ebc.lastMember') || '';
     $('#app').innerHTML = `<div class="login" style="--img:url('${IMG.everestKP.src}')"><form class="login-card">
       <div class="brand big"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M1 27 L14 8 L20 16 L26 6 L39 27 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M23 10.5 L26 6 L29 10.5" fill="currentColor"/></svg><span><b>EBC Trek 2027</b><small>Larbi · Adam · Norah</small></span></div>
