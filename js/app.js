@@ -267,7 +267,7 @@
     if (it.data && it.data.tag === 'research') meta.push('<span class="tag research">Research</span>');
     if (it.url) meta.push(`<a class="lnk" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">↗ ${esc(host(it.url))}</a>`);
     const thumb = it.image_url ? `<img class="thumb" data-zoom="${esc(it.image_url)}" src="${esc(it.image_url)}" alt="">` : '';
-    const packT = k === 'pack' ? `<span class="packers">${PEOPLE.map((p) => `<button class="pk${it.data && it.data.packed && it.data.packed[p] ? ' on' : ''}" data-pack="${p}" style="--c:${COLORS[p]}" title="${p}">${p[0]}</button>`).join('')}</span>` + `<span class="wt">${it.data && it.data.weight ? fmtNum(it.data.weight) + ' g' : ''}</span>` : '';
+    const packT = k === 'pack' && nhtLends(it) ? `<span class="packers"><span class="lend">NHT lends</span></span><span class="wt"></span>` : k === 'pack' ? `<span class="packers">${PEOPLE.map((p) => `<button class="pk${it.data && it.data.packed && it.data.packed[p] ? ' on' : ''}" data-pack="${p}" style="--c:${COLORS[p]}" title="${p}">${p[0]}</button>`).join('')}</span>` + `<span class="wt">${it.data && it.data.weight ? fmtNum(it.data.weight) + ' g' : ''}</span>` : '';
     const check = k !== 'pack' ? `<input type="checkbox" class="cb" ${it.done ? 'checked' : ''} aria-label="Done">` : '';
     return `<li class="it${it.done ? ' done' : ''}" data-id="${it.id}">${check}<div class="it-main" data-edit><div class="it-title">${esc(it.title || '')}</div>${it.body ? `<div class="it-body">${linkify(it.body)}</div>` : ''}${meta.length ? `<div class="it-meta">${meta.join('')}</div>` : ''}</div>${thumb}${packT}</li>`;
   }
@@ -276,15 +276,27 @@
     const its = itemsOf(l.id);
     let prog = '';
     if (l.kind === 'pack') {
-      const per = PEOPLE.map((p) => its.filter((i) => i.data && i.data.packed && i.data.packed[p]).length);
+      const own = its.filter((i) => !nhtLends(i));
+      const per = PEOPLE.map((p) => own.filter((i) => i.data && i.data.packed && i.data.packed[p]).length);
       const wt = its.reduce((s, i) => s + (Number(i.data && i.data.weight) || 0), 0);
-      prog = `<span class="prog">${PEOPLE.map((p, i) => `<span style="color:${COLORS[p]}">${p[0]} ${per[i]}/${its.length}</span>`).join(' · ')}${wt ? ` · ~${(wt / 1000).toFixed(1)} kg` : ''}</span>`;
+      prog = `<span class="prog">${PEOPLE.map((p, i) => `<span style="color:${COLORS[p]}">${p[0]} ${per[i]}/${own.length}</span>`).join(' · ')}${wt ? ` · ~${(wt / 1000).toFixed(1)} kg` : ''}</span>`;
     } else if (its.length) { const d = its.filter((i) => i.done).length; prog = `<span class="prog">${d}/${its.length}</span><span class="bar"><i style="width:${Math.round(100 * d / its.length)}%"></i></span>`; }
     return `<section class="card list" data-list="${l.id}">
       <header><h4>${esc(l.title)}</h4>${l.owner ? `<span class="who" style="--c:${COLORS[l.owner]}">${esc(l.owner)}</span>` : ''}<span class="grow"></span>${prog}<button class="icon" data-list-edit title="Edit list">⋯</button></header>
       <ul class="items">${its.map((i) => itemRow(i, l)).join('') || '<li class="empty">Nothing here yet.</li>'}</ul>
       <form class="adder"><input placeholder="Add ${l.kind === 'task' ? 'a task' : 'an item'}… (Enter)" aria-label="Add item"></form>
     </section>`;
+  }
+
+  // Gear NHT lends (sleeping bag, down jacket) has nothing to buy, so it has no ticks.
+  const nhtLends = (it) => !!(it.data && it.data.nht) || /\(loaned by nht\)/i.test(it.title || '');
+
+  // What each of us has, across every packing list.
+  function packSummary() {
+    const its = listsIn('packing').flatMap((l) => itemsOf(l.id)).filter((i) => !nhtLends(i));
+    if (!its.length) return '';
+    return `<div class="card packsum">${PEOPLE.map((p) => { const n = its.filter((i) => i.data && i.data.packed && i.data.packed[p]).length, pc = Math.round(100 * n / its.length);
+      return `<div style="--c:${COLORS[p]}">${avatar(p)}<div class="ps-b"><b>${p}</b><small>${n} of ${its.length} items · ${its.length - n} to get</small><span class="bar"><i style="width:${pc}%"></i></span></div><em>${pc}%</em></div>`; }).join('')}</div>`;
   }
 
   function listsBlock(section, opts) {
@@ -1194,7 +1206,7 @@
     $$('[data-ms-edit]', root).forEach((b) => (b.onclick = () => { const m = findItem(b); if (m) editMilestone(Object.assign({}, m)); }));
   }
 
-  pages.packing = () => pageHead('packing', 'What goes in the duffel and the daypack, for each of us.', 'Norah') + GUIDE.packing(trip()) + listsBlock('packing', { kind: 'pack' }) + `<section class="card">${pinboard('packing', 'Gear research: links & photos')}</section>`;
+  pages.packing = () => pageHead('packing', 'What goes in the duffel and the daypack, for each of us.', 'Norah') + GUIDE.packing(trip()) + packSummary() + listsBlock('packing', { kind: 'pack' }) + `<section class="card">${pinboard('packing', 'Gear research: links & photos')}</section>`;
   pages.medical = () => pageHead('medical', 'Altitude, medication, vaccines and staying well on the trail.', 'Norah') + GUIDE.medical(trip()) + `<h3 class="sec">Our lists</h3>` + listsBlock('medical') + `<section class="card">${pinboard('medical', 'Medical research: links & notes')}</section>`;
   pages.expect = () => pageHead('expect', 'Teahouses, weather, a day on the trail, money and connectivity.') + GUIDE.expect(trip()) + `<section class="card">${pinboard('expect')}</section>`;
   pages.food = () => pageHead('food', 'What you\'ll eat on the trail, and how to fuel 12 days of walking at altitude.') + GUIDE.food(trip()) + listsBlock('food', { kind: 'pack' }) + `<section class="card">${pinboard('food')}</section>`;

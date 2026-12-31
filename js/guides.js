@@ -121,7 +121,7 @@ You can't train for altitude in Florida. Accept that and respect the acclimatiza
       <div class="panel"><h4>Buy at home</h4><p>Anything that has to fit: <strong>boots</strong> (break them in for 50+ miles), socks, base layers, pants, gloves and sunglasses.</p></div>
       <div class="panel"><h4>Don't bring</h4><p>Cotton (it stays wet and cold), jeans, more than 3–4 days of clothes, a hair dryer, or a down jacket and sleeping bag (NHT lends them).</p></div>
     </div>
-    <p class="muted">Tick boxes per person: <span class="pill">L</span> Larbi · <span class="pill">A</span> Adam · <span class="pill">N</span> Norah. Add weights (grams) to see each list's total.</p>`;
+    <p class="muted">Tap <span class="pill">L</span> Larbi, <span class="pill">A</span> Adam or <span class="pill">N</span> Norah once you <strong>have</strong> the item; tap again to untick. Add weights (grams) to see each list's total.</p>`;
 
   g.medical = (t) => `
     <div class="callout danger">
