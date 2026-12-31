@@ -215,6 +215,7 @@
           ${k !== 'message' ? `<label>Owner<select name="owner">${ppl}</select></label>` : ''}
           ${k === 'task' || k === 'check' ? `<label>Due<input type="date" name="due" value="${esc(it.due || '')}"></label>` : ''}
           ${k === 'pack' ? `<label>Weight (grams)<input name="weight" type="number" min="0" value="${esc(it.data.weight || '')}"></label>` : ''}
+          ${k === 'pack' && it.section === 'packing' ? `<label>Where to get it<select name="buy"><option value="">—</option>${Object.entries(BUY).map(([v, t]) => `<option value="${v}" ${it.data.buy === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
           ${k === 'budget' ? `<label>Per person ($)<input name="pp" type="number" value="${esc(it.data.pp || 0)}"></label>` : ''}
         </div>
         ${k === 'task' ? `<label class="chk"><input type="checkbox" name="research" ${it.data.tag === 'research' ? 'checked' : ''}> Research item</label>` : ''}
@@ -235,6 +236,7 @@
         if (E.image_url) it.image_url = safeUrl(v('image_url')) || (v('image_url') || '').startsWith('data:image') && v('image_url') || null;
         if (E.owner) it.owner = v('owner') || null; if (E.due) it.due = v('due') || null;
         if (E.weight) it.data.weight = Number(v('weight')) || 0;
+        if (E.buy) it.data.buy = v('buy') || null;
         if (E.pp) it.data.pp = Number(v('pp')) || 0;
         if (E.research) it.data.tag = E.research.checked ? 'research' : null;
         ['airline', 'from', 'stops', 'out', 'ret', 'duration'].forEach((n) => { if (E[n]) it.data[n] = v(n); });
@@ -267,9 +269,10 @@
     if (it.data && it.data.tag === 'research') meta.push('<span class="tag research">Research</span>');
     if (it.url) meta.push(`<a class="lnk" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">↗ ${esc(host(it.url))}</a>`);
     const thumb = it.image_url ? `<img class="thumb" data-zoom="${esc(it.image_url)}" src="${esc(it.image_url)}" alt="">` : '';
-    const packT = k === 'pack' && nhtLends(it) ? `<span class="packers"><span class="lend">NHT lends</span></span><span class="wt"></span>` : k === 'pack' ? `<span class="packers">${PEOPLE.map((p) => `<button class="pk${it.data && it.data.packed && it.data.packed[p] ? ' on' : ''}" data-pack="${p}" style="--c:${COLORS[p]}" title="${p}">${p[0]}</button>`).join('')}</span>` + `<span class="wt">${it.data && it.data.weight ? fmtNum(it.data.weight) + ' g' : ''}</span>` : '';
+    const packT = k === 'pack' && it.section === 'packing' && !/documents/i.test((list && list.title) || '') ? buyPill(it) : '';
+    const packers = k === 'pack' && nhtLends(it) ? `<span class="packers" style="width:80px"></span><span class="wt"></span>` : k === 'pack' ? `<span class="packers">${PEOPLE.map((p) => `<button class="pk${it.data && it.data.packed && it.data.packed[p] ? ' on' : ''}" data-pack="${p}" style="--c:${COLORS[p]}" title="${p}">${p[0]}</button>`).join('')}</span>` + `<span class="wt">${it.data && it.data.weight ? fmtNum(it.data.weight) + ' g' : ''}</span>` : '';
     const check = k !== 'pack' ? `<input type="checkbox" class="cb" ${it.done ? 'checked' : ''} aria-label="Done">` : '';
-    return `<li class="it${it.done ? ' done' : ''}" data-id="${it.id}">${check}<div class="it-main" data-edit><div class="it-title">${esc(it.title || '')}</div>${it.body ? `<div class="it-body">${linkify(it.body)}</div>` : ''}${meta.length ? `<div class="it-meta">${meta.join('')}</div>` : ''}</div>${thumb}${packT}</li>`;
+    return `<li class="it${it.done ? ' done' : ''}" data-id="${it.id}">${check}<div class="it-main" data-edit><div class="it-title">${esc(it.title || '')}</div>${it.body ? `<div class="it-body">${linkify(it.body)}</div>` : ''}${meta.length ? `<div class="it-meta">${meta.join('')}</div>` : ''}</div>${thumb}${packT}${packers}</li>`;
   }
 
   function listCard(l) {
@@ -283,20 +286,23 @@
     } else if (its.length) { const d = its.filter((i) => i.done).length; prog = `<span class="prog">${d}/${its.length}</span><span class="bar"><i style="width:${Math.round(100 * d / its.length)}%"></i></span>`; }
     return `<section class="card list" data-list="${l.id}">
       <header><h4>${esc(l.title)}</h4>${l.owner ? `<span class="who" style="--c:${COLORS[l.owner]}">${esc(l.owner)}</span>` : ''}<span class="grow"></span>${prog}<button class="icon" data-list-edit title="Edit list">⋯</button></header>
-      <ul class="items">${its.map((i) => itemRow(i, l)).join('') || '<li class="empty">Nothing here yet.</li>'}</ul>
+      <ul class="items">${l.kind === 'pack' && l.section === 'packing' && its.length ? `<li class="it colhd"><div class="it-main"></div>${/documents/i.test(l.title || '') ? '' : '<span class="buy-h">Where to get it</span>'}<span class="packers">${PEOPLE.map((p) => `<span style="color:${COLORS[p]}">${p[0]}</span>`).join('')}</span><span class="wt"></span></li>` : ''}${its.map((i) => itemRow(i, l)).join('') || '<li class="empty">Nothing here yet.</li>'}</ul>
       <form class="adder"><input placeholder="Add ${l.kind === 'task' ? 'a task' : 'an item'}… (Enter)" aria-label="Add item"></form>
     </section>`;
   }
 
   // Gear NHT lends (sleeping bag, down jacket) has nothing to buy, so it has no ticks.
-  const nhtLends = (it) => !!(it.data && it.data.nht) || /\(loaned by nht\)/i.test(it.title || '');
+  const nhtLends = (it) => !!(it.data && (it.data.nht || it.data.buy === 'nht')) || /\(loaned by nht\)/i.test(it.title || '');
+  const BUY = { home: 'Buy at home', nepal: 'Buy in Nepal', nht: 'NHT provides' }, BUY_NEXT = { '': 'home', home: 'nepal', nepal: 'nht', nht: '' };
+  const buyPill = (it) => { const b = (it.data && it.data.buy) || ''; return `<button class="buy b-${b || 'none'}" data-buy title="Where to get it (tap to change)">${BUY[b] || 'Where?'}</button>`; };
 
   // What each of us has, across every packing list.
   function packSummary() {
     const its = listsIn('packing').flatMap((l) => itemsOf(l.id)).filter((i) => !nhtLends(i));
     if (!its.length) return '';
     return `<div class="card packsum">${PEOPLE.map((p) => { const n = its.filter((i) => i.data && i.data.packed && i.data.packed[p]).length, pc = Math.round(100 * n / its.length);
-      return `<div style="--c:${COLORS[p]}">${avatar(p)}<div class="ps-b"><b>${p}</b><small>${n} of ${its.length} items · ${its.length - n} to get</small><span class="bar"><i style="width:${pc}%"></i></span></div><em>${pc}%</em></div>`; }).join('')}</div>`;
+      const left = its.filter((i) => !(i.data && i.data.packed && i.data.packed[p])), lh = left.filter((i) => i.data && i.data.buy === 'home').length, ln = left.filter((i) => i.data && i.data.buy === 'nepal').length;
+      return `<div style="--c:${COLORS[p]}">${avatar(p)}<div class="ps-b"><b>${p}</b><small>${n} of ${its.length} items · still to get: ${lh} at home, ${ln} in Nepal</small><span class="bar"><i style="width:${pc}%"></i></span></div><em>${pc}%</em></div>`; }).join('')}</div>`;
   }
 
   function listsBlock(section, opts) {
@@ -544,8 +550,7 @@
       <div class="card"><table class="tbl budget"><thead><tr><th>Item</th><th class="r">Per person</th><th class="r">×3</th><th>Status</th><th></th></tr></thead>
         <tbody>${main.map(row).join('')}<tr class="sum"><td>Total</td><td class="r">${money(tot)}</td><td class="r">${money(tot * 3)}</td><td></td><td></td></tr>
         ${res.length ? `<tr class="sub"><td colspan="5">Not in the total: keep this cash unspent</td></tr>${res.map(row).join('')}` : ''}</tbody></table>
-        <p><button class="btn ghost sm" data-new-budget="${l ? l.id : ''}">+ Add a line</button></p></div>
-      <section class="card">${pinboard('budget', 'Receipts, quotes & notes')}</section>`;
+        <p><button class="btn ghost sm" data-new-budget="${l ? l.id : ''}">+ Add a line</button></p></div>`;
   };
 
   // ── training ───────────────────────────────────────────────────────────
@@ -1276,6 +1281,7 @@
 
   function bind(root) {
     $$('.cb', root).forEach((cb) => (cb.onchange = () => { const it = findItem(cb); if (it) saveItem(Object.assign({}, it, { done: cb.checked })); }));
+    $$('[data-buy]', root).forEach((b) => (b.onclick = () => { const it = findItem(b); if (!it) return; const d = Object.assign({}, it.data); d.buy = BUY_NEXT[d.buy || ''] || null; saveItem(Object.assign({}, it, { data: d })); }));
     $$('[data-pack]', root).forEach((b) => (b.onclick = () => { const it = findItem(b); if (!it) return; const d = Object.assign({}, it.data); d.packed = Object.assign({}, d.packed); d.packed[b.dataset.pack] = !d.packed[b.dataset.pack]; saveItem(Object.assign({}, it, { data: d })); }));
     $$('[data-edit]', root).forEach((e) => (e.onclick = (ev) => { if (ev.target.closest('a')) return; const it = findItem(e); if (it) editItem(it); }));
     $$('[data-zoom]', root).forEach((im) => (im.onclick = (ev) => { ev.stopPropagation(); lightbox([{ src: im.dataset.zoom }], 0); }));

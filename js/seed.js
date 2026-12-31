@@ -1,7 +1,7 @@
 /* First-run content. Loaded into the database once, on the very first sign-in; after that it's all editable. */
 (function () {
   const ck = (title, body, extra) => Object.assign({ title, body: body || null }, extra || {});
-  const pk = (title, weight, body) => ({ kind: 'pack', title, body: body || null, data: weight ? { weight } : {} });
+  const pk = (title, weight, body, buy) => ({ kind: 'pack', title, body: body || null, data: Object.assign(weight ? { weight } : {}, buy ? { buy } : {}) });
   const task = (title, owner, due, body, tag) => ({ kind: 'task', title, owner, due, body: body || null, status: 'todo', data: tag ? { tag } : {} });
   const bud = (title, pp, body, extra) => ({ kind: 'budget', title, body: body || null, data: Object.assign({ pp }, extra || {}) });
   // training: the master regimen, its phases and its milestones
@@ -65,28 +65,28 @@
       bud('Helicopter reserve if the Lukla flight is cancelled', 375, 'Only if needed. Keep the cash unspent', { status: 'estimate', reserve: true }),
     ] },
 
-    { section: 'packing', title: 'Clothing', owner: 'Norah', kind: 'pack', sort: 1, items: [
-      pk('Merino base-layer tops ×2–3', 600), pk('Merino base-layer bottoms ×2', 350), pk('Trekking shirts ×2 (quick-dry)', 300),
-      pk('Trekking pants ×2', 700), pk('Fleece mid-layer', 450), pk('Light synthetic puffy (optional, NHT lends the big down jacket)', 400),
-      pk('Waterproof shell jacket', 400), pk('Rain pants', 300), pk('Underwear ×4–5 (merino or synthetic)', 250),
-      pk('Warm camp clothes for evenings and sleeping', 600), pk('Warm hat (beanie)', 80), pk('Sun hat or cap', 80), pk('Buff ×2', 80),
-      pk('Glove liners', 50), pk('Insulated gloves or mittens', 200) ] },
-    { section: 'packing', title: 'Footwear', owner: 'Norah', kind: 'pack', sort: 2, items: [
-      pk('Hiking boots, waterproof, broken in for 50+ miles', 1400), pk('Merino hiking socks ×4–5', 400), pk('Liner socks ×2', 80),
-      pk('Camp shoes or sandals for the teahouse evenings', 400), pk('Gaiters (optional)', 200) ] },
-    { section: 'packing', title: 'Sleeping', owner: 'Norah', kind: 'pack', sort: 3, items: [
-      pk('Sleeping bag liner, silk or fleece (adds warmth and hygiene)', 300), pk('Earplugs and eye mask', 30), pk('Small inflatable pillow (optional)', 100),
-      pk('Sleeping bag (LOANED by NHT)', 0), pk('Down jacket (LOANED by NHT)', 0) ] },
-    { section: 'packing', title: 'Daypack (you carry it)', owner: 'Norah', kind: 'pack', sort: 4, items: [
-      pk('Daypack 30–35 L with rain cover', 1100), pk('Water bottles 1 L ×2, plus insulated sleeves', 300), pk('Trekking poles', 500),
-      pk('Sunglasses, category 3–4', 40), pk('Headlamp plus spare batteries', 120), pk('Snacks for the day', 300), pk('Sunscreen SPF 50 and lip balm', 120),
-      pk('Toilet paper and zip bags', 100), pk('Hand sanitizer', 60) ] },
-    { section: 'packing', title: 'Electronics', owner: 'Norah', kind: 'pack', sort: 5, items: [
-      pk('Phone and cable', 250), pk('Power bank 20,000 mAh', 400), pk('Plug adapter (Nepal: types C, D, M)', 60), pk('Camera (optional)', 500),
-      pk('Keep batteries in your sleeping bag at night (the cold drains them)', 0) ] },
-    { section: 'packing', title: 'Toiletries', owner: 'Norah', kind: 'pack', sort: 6, items: [
-      pk('Toothbrush and toothpaste', 100), pk('Biodegradable soap', 80), pk('Quick-dry towel', 200), pk('Wet wipes', 250), pk('Moisturiser (the air is very dry)', 80) ] },
-    { section: 'packing', title: 'Documents & money', owner: 'Larbi', kind: 'pack', sort: 7, items: [
+    /* Packing: Nepal Hiking Team's equipment checklist (nepalhikingteam.com/equipment-checklist), with where to buy each item. */
+    { section: 'packing', title: 'General', owner: 'Norah', kind: 'pack', sort: 1, items: [
+      pk('Duffel or rucksack bag (NHT provides a 70 L duffel)', 0, null, 'nht'), pk('Day pack, 20–22 L', 0, null, 'home'), pk('Down jacket (LOANED by NHT, returned after)', 0, null, 'nht'), pk('Four-season sleeping bag, −20 °C (LOANED by NHT, returned after)', 0, null, 'nht'), pk('Sleeping-bag liner (not in NHT\'s list, but their bag comes without one)', 0, null, 'home'), pk('Extra batteries / power bank', 0, null, 'home'), pk('Chargers for devices', 0, null, 'home'), pk('Travel adapter, plug types C, D, M', 0, null, 'home'), pk('Bag covers (rain covers)', 0, null, 'nepal') ] },
+    { section: 'packing', title: 'Head', owner: 'Norah', kind: 'pack', sort: 2, items: [
+      pk('Sun hat or scarf', 0, null, 'nepal'), pk('Light balaclava or warm fleece hat', 0, null, 'nepal'), pk('Sunglasses with UV protection', 0, null, 'home'), pk('Headband or ear covers', 0, null, 'nepal') ] },
+    { section: 'packing', title: 'Feet', owner: 'Norah', kind: 'pack', sort: 3, items: [
+      pk('Thin, lightweight inner socks', 0, null, 'home'), pk('Thick, warm wool hiking socks', 0, null, 'home'), pk('Hiking boots, insulated and waterproof (break them in)', 0, null, 'home'), pk('Camp shoes (sneakers or sandals)', 0, null, 'home'), pk('Gaiters', 0, null, 'nepal'), pk('Spare laces', 0, null, 'home'), pk('Microspikes (optional, winter only)', 0, null, 'nepal') ] },
+    { section: 'packing', title: 'Hands', owner: 'Norah', kind: 'pack', sort: 4, items: [
+      pk('Lightweight gloves', 0, null, 'home'), pk('Heavyweight gloves or mittens', 0, null, 'home'), pk('Hand warmers (optional)', 0, null, 'nepal') ] },
+    { section: 'packing', title: 'Lower body', owner: 'Norah', kind: 'pack', sort: 5, items: [
+      pk('Underwear', 0, null, 'home'), pk('Hiking shorts', 0, null, 'home'), pk('Lightweight long pants', 0, null, 'home'), pk('Thermal bottoms, light and expedition weight', 0, null, 'home'), pk('Fleece pants', 0, null, 'nepal'), pk('Waterproof shell pants', 0, null, 'nepal') ] },
+    { section: 'packing', title: 'Upper body', owner: 'Norah', kind: 'pack', sort: 6, items: [
+      pk('T-shirts', 0, null, 'home'), pk('Thermal tops, light and expedition weight', 0, null, 'home'), pk('Fleece jacket', 0, null, 'nepal'), pk('Waterproof shell jacket', 0, null, 'home'), pk('Fleece wind-stopper jacket (optional)', 0, null, 'nepal'), pk('Insulated vest', 0, null, 'nepal') ] },
+    { section: 'packing', title: 'Accessories', owner: 'Norah', kind: 'pack', sort: 7, items: [
+      pk('Headlamp with spare batteries', 0, null, 'home'), pk('First-aid kit (NHT\'s guide carries a basic one)', 0, null, 'home'), pk('Large plastic bags', 0, null, 'nepal'), pk('Trekking poles', 0, null, 'nepal'), pk('Water bottles', 0, null, 'home'), pk('Toiletries: small wash towel and toilet paper', 0, null, 'nepal'), pk('Lip balm', 0, null, 'home'), pk('Water purification tablets (optional, NHT provides on request)', 0, null, 'nht'), pk('Dry bags or Ziploc bags', 0, null, 'home'), pk('Earplugs', 0, null, 'home') ] },
+    { section: 'packing', title: 'Toiletries', owner: 'Norah', kind: 'pack', sort: 8, items: [
+      pk('Personal care kit: toothbrush and paste, soap, nail cutter, small mirror', 0, null, 'home'), pk('Sunscreen, high SPF', 0, null, 'home'), pk('Moisturiser', 0, null, 'home') ] },
+    { section: 'packing', title: 'Personal hygiene', owner: 'Norah', kind: 'pack', sort: 9, items: [
+      pk('Wet wipes / baby wipes', 0, null, 'home'), pk('Tissues / toilet roll', 0, null, 'nepal'), pk('Antibacterial hand wash', 0, null, 'nepal'), pk('Blister plasters / moleskin', 0, null, 'home'), pk('Portable hand sanitizer', 0, null, 'home') ] },
+    { section: 'packing', title: 'Additional', owner: 'Norah', kind: 'pack', sort: 10, items: [
+      pk('Maps and trail guide (NHT gives everyone a pocket map)', 0, null, 'nht'), pk('Snacks and energy bars', 0, null, 'home'), pk('Camera with extra memory cards', 0, null, 'home'), pk('Notebook and pen', 0, null, 'home') ] },
+    { section: 'packing', title: 'Documents & money', owner: 'Larbi', kind: 'pack', sort: 11, items: [
       pk('Passport (valid past Nov 30, 2027)', 0), pk('$50 cash per person for the visa', 0), pk('Clean US dollar bills for exchange', 0),
       pk('Insurance card + 24-hour phone number on paper', 0), pk('Copies of passport, insurance and flights (paper + emailed)', 0), pk('Credit card', 0), pk('Spare passport photos ×4', 0) ] },
 
