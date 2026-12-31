@@ -405,6 +405,12 @@
         <a class="card" href="#/packing"><small>Gear</small><b>${have} / ${gear.length}</b><em>${gear.length - have} still to get</em></a>
         <a class="card" href="#/training"><small>Training</small><b>${logs.length} sessions</b><em>${Math.round(sum('minutes') / 60)} h · ${sum('km').toFixed(0)} km · ${fmtNum(sum('gain'))} m climb</em></a>
       </div>
+      ${who === S.me ? `<div class="grid2 pf-acct">
+        <form class="card form" data-setpw><h4>Change the shared password</h4><label>Current password<input type="password" name="old" required autocomplete="current-password"></label>
+          <label>New password (8+ characters)<input type="password" name="new" required minlength="8" autocomplete="new-password"></label><p class="muted">Everyone else will be signed out and needs the new password.</p><button class="btn">Change password</button></form>
+        <div class="card"><h4>Sign out</h4><p class="muted">Signed in as ${esc(S.me)}${DEMO ? ' (demo mode)' : ''} on this device. Sign out to switch to someone else, or before you hand the computer over.</p>
+          <button class="btn ghost" data-signout>Sign out</button></div>
+      </div>` : ''}
 `;
   };
 
@@ -1422,11 +1428,9 @@
       <div class="grid2">
         <form class="card form" data-setdate><h4>Trip dates</h4><label>Day 1: land in Kathmandu<input type="date" name="d1" value="${isoD(t.d1)}"></label>
           <p class="muted">Leave Miami <b>${t.leave}</b> · Base Camp <b>${t.day(10)}</b> · Delhi <b>${t.day(17)}</b> · home <b>${t.homeDay}</b>. Every date on the site follows this one.</p><button class="btn">Save date</button></form>
-        <form class="card form" data-setpw><h4>Change the shared password</h4><label>Current password<input type="password" name="old" required autocomplete="current-password"></label>
-          <label>New password (8+ characters)<input type="password" name="new" required minlength="8" autocomplete="new-password"></label><p class="muted">Everyone else will be signed out and needs the new password.</p><button class="btn">Change password</button></form>
-      </div>
-      <div class="card"><h4>Your data</h4><p class="muted">${S.lists.length} lists · ${S.items.length} items. ${lastSync ? 'Last synced ' + ago(lastSync) + '.' : ''}</p>
-        <p><button class="btn ghost" data-export>Download a backup (JSON)</button> <button class="btn ghost" data-signout>Sign out</button></p></div>`;
+        <div class="card"><h4>Your data</h4><p class="muted">${S.lists.length} lists · ${S.items.length} items. ${lastSync ? 'Last synced ' + ago(lastSync) + '.' : ''}</p>
+          <p><button class="btn ghost" data-export>Download a backup (JSON)</button></p></div>
+      </div>`;
   };
 
   // ── rendering & events ─────────────────────────────────────────────────
