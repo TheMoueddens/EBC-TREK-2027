@@ -357,7 +357,7 @@
     ['Get ready', [['flights', 'Flights', '✈'], ['operator', 'Trekking company', '⚑'], ['budget', 'Budget', '$'], ['training', 'Training', '↗'], ['packing', 'Packing list', '▣'], ['medical', 'Medical & medication', '✚']]],
     ['Know before you go', [['expect', 'What to expect', '☼'], ['food', 'Food & nutrition', '◍'], ['culture', 'Culture & etiquette', '☸'], ['glossary', 'Places & words', 'Aa']]],
   ];
-  const TITLES = {}; NAV.forEach(([, a]) => a.forEach(([k, t]) => (TITLES[k] = t))); TITLES.settings = 'Settings'; TITLES.profile = 'Profile';
+  const TITLES = {}; NAV.forEach(([, a]) => a.forEach(([k, t]) => (TITLES[k] = t))); TITLES.profile = 'Profile';
   const HERO = { overview: 'everestKP', itinerary: 'park', tasks: 'prayerFlags', board: 'sherpa', flights: 'luklaRunway', operator: 'tengboche', budget: 'namcheMarket', training: 'thukla', packing: 'lodgeStreet', medical: 'pheriche', expect: 'lodge', food: 'dalbhat', culture: 'boudha', glossary: 'amaDablam', settings: 'pumori' };
 
   function pageHead(key, sub, owner) {
@@ -376,7 +376,7 @@
     try { localStorage.setItem(FACES_KEY, JSON.stringify({ colors: COLORS, photos: PHOTOS })); } catch (e) { /* storage full */ }
     const me = $('.me'); if (me && S.me) me.innerHTML = meBlock();
   }
-  const meBlock = () => `<a href="#/profile" data-nav="profile" class="me-p">${avatar(S.me)}<span><b>${esc(S.me)}</b><small id="sync">synced</small></span></a><a href="#/settings" data-nav="settings" class="me-s" title="Settings">⚙</a>`;
+  const meBlock = () => `<a href="#/profile" data-nav="profile" class="me-p">${avatar(S.me)}<span><b>${esc(S.me)}</b><small id="sync">synced</small></span></a>`;
   const SWATCH = ['#6eaedf', '#62c79b', '#e48fc6', '#f2c46d', '#f0a35e', '#e46f6f', '#a98ff0', '#5fd0d6'];
   const ageOf = (d) => { if (d.birthday) { const b = parseD(d.birthday), t = todayUTC(); let a = t.getUTCFullYear() - b.getUTCFullYear(); if (t.getUTCMonth() < b.getUTCMonth() || (t.getUTCMonth() === b.getUTCMonth() && t.getUTCDate() < b.getUTCDate())) a--; return a; } return d.age || null; };
   const ageOnTrek = (d) => { if (!d.birthday) return null; const b = parseD(d.birthday), t = trip().date(10); let a = t.getUTCFullYear() - b.getUTCFullYear(); if (t.getUTCMonth() < b.getUTCMonth() || (t.getUTCMonth() === b.getUTCMonth() && t.getUTCDate() < b.getUTCDate())) a--; return a; };
@@ -409,7 +409,8 @@
         <form class="card form" data-setpw><h4>Change the shared password</h4><label>Current password<input type="password" name="old" required autocomplete="current-password"></label>
           <label>New password (8+ characters)<input type="password" name="new" required minlength="8" autocomplete="new-password"></label><p class="muted">Everyone else will be signed out and needs the new password.</p><button class="btn">Change password</button></form>
         <div class="card"><h4>Sign out</h4><p class="muted">Signed in as ${esc(S.me)}${DEMO ? ' (demo mode)' : ''} on this device. Sign out to switch to someone else, or before you hand the computer over.</p>
-          <button class="btn ghost" data-signout>Sign out</button></div>
+          <button class="btn ghost" data-signout>Sign out</button>
+          <p class="muted tiny" style="margin-top:14px">${S.lists.length} lists · ${S.items.length} items${lastSync ? ' · synced ' + ago(lastSync) : ''}. <button type="button" class="link" data-export>Download a backup</button></p></div>
       </div>` : ''}
 `;
   };
@@ -1422,16 +1423,6 @@
       <h3 class="sec">Places A–Z</h3><div class="places">${pl.map(([k, p]) => placeCard(p).replace('<div class="plinks">', `<div class="plinks"><span class="days">${dayOf(k)}</span>`)).join('')}</div>`;
   };
 
-  pages.settings = () => {
-    const t = trip();
-    return pageHead('settings', `Signed in as ${esc(S.me)}${DEMO ? ' (demo mode: data stays in this browser)' : ''}.`) + `
-      <div class="grid2">
-        <form class="card form" data-setdate><h4>Trip dates</h4><label>Day 1: land in Kathmandu<input type="date" name="d1" value="${isoD(t.d1)}"></label>
-          <p class="muted">Leave Miami <b>${t.leave}</b> · Base Camp <b>${t.day(10)}</b> · Delhi <b>${t.day(17)}</b> · home <b>${t.homeDay}</b>. Every date on the site follows this one.</p><button class="btn">Save date</button></form>
-        <div class="card"><h4>Your data</h4><p class="muted">${S.lists.length} lists · ${S.items.length} items. ${lastSync ? 'Last synced ' + ago(lastSync) + '.' : ''}</p>
-          <p><button class="btn ghost" data-export>Download a backup (JSON)</button></p></div>
-      </div>`;
-  };
 
   // ── rendering & events ─────────────────────────────────────────────────
   let route = { page: 'overview', arg: null };
@@ -1501,7 +1492,6 @@
     const comp = $('form.composer', root);
     if (comp) { let att = null; $('[data-attach]', comp).onclick = async () => { att = await pickImage(); $('.attached', comp).textContent = att ? 'Photo attached ✓' : ''; };
       comp.onsubmit = (e) => { e.preventDefault(); const body = comp.body.value.trim(); if (!body) return; saveItem({ section: 'board', kind: 'message', body, url: safeUrl(comp.url.value.trim()) || null, image_url: att, data: {} }); comp.reset(); att = null; }; }
-    const sd = $('[data-setdate]', root); if (sd) sd.onsubmit = (e) => { e.preventDefault(); const v = sd.d1.value; if (!v) return; write('ebc_set_setting', { p_key: 'start_date', p_value: v }, () => { S.settings.start_date = v; }).then(() => { toast('Dates updated.', 'ok'); shell(); render(); }); };
     const pw = $('[data-setpw]', root); if (pw) pw.onsubmit = async (e) => { e.preventDefault(); try { await rpc('ebc_change_password', { p_old: pw.old.value, p_new: pw.new.value }); pw.reset(); toast('Password changed. Share the new one with the others.', 'ok'); } catch (err) { toast(/bad_password/.test(err.message) ? 'The current password is wrong.' : err.message, 'bad'); } };
     const ex = $('[data-export]', root); if (ex) ex.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = 'ebc-trek-backup-' + isoD(todayUTC()) + '.json'; a.click(); };
     const so = $('[data-signout]', root); if (so) so.onclick = () => signOut();
