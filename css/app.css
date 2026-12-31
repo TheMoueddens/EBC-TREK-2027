@@ -491,3 +491,9 @@ details.note[open]{padding-bottom:12px} details.note h3{margin-top:22px}
 .crop-l{display:grid;grid-template-columns:78px 1fr 36px;align-items:center;gap:8px;margin:4px 0;font-size:13px} .crop-l input{width:100%;accent-color:var(--ok);padding:0} .crop-l output{font-size:12px;color:var(--ink3);text-align:right}
 .crop-b{display:flex;gap:8px;align-items:center;margin-top:6px}
 @media (max-width:640px){.pf-photo-ed{flex-direction:column;align-items:center}}
+
+/* public tier */
+.pub-intro .lead{margin:0 0 8px}
+.me .pub-in i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#1a222b;font-size:15px}
+.me .pub-in small{color:var(--ink3)}
+.me .pub-in{flex:1} .me .pub-in i{margin-left:0}

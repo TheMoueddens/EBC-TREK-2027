@@ -335,6 +335,7 @@
   }
 
   function listsBlock(section, opts) {
+    if (!S.me) return '';
     opts = opts || {};
     const ls = listsIn(section);
     return `<div class="lists ${opts.cols === 1 ? 'one' : ''} ${opts.kind === 'pack' ? 'wide' : ''}">${ls.map(listCard).join('')}</div>
@@ -342,6 +343,7 @@
   }
 
   function pinboard(section, title) {
+    if (!S.me) return '';
     const cards = items((i) => i.section === section && i.kind === 'card').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
     return `<div class="pinhead"><h3>${esc(title || 'Notes, links & photos')}</h3><button class="btn sm" data-new-card="${section}">+ Add note, link or photo</button></div>
       <div class="pins">${cards.map((c) => `<article class="pin" data-id="${c.id}">
@@ -357,7 +359,10 @@
     ['Get ready', [['flights', 'Flights', '✈'], ['operator', 'Trekking company', '⚑'], ['budget', 'Budget', '$'], ['training', 'Training', '↗'], ['packing', 'Packing list', '▣'], ['medical', 'Medical & medication', '✚']]],
     ['Know before you go', [['expect', 'What to expect', '☼'], ['food', 'Food & nutrition', '◍'], ['culture', 'Culture & etiquette', '☸'], ['glossary', 'Places & words', 'Aa']]],
   ];
-  const TITLES = {}; NAV.forEach(([, a]) => a.forEach(([k, t]) => (TITLES[k] = t))); TITLES.profile = 'Profile';
+  const TITLES = {}; NAV.forEach(([, a]) => a.forEach(([k, t]) => (TITLES[k] = t))); TITLES.profile = 'Profile'; TITLES.home = 'Home';
+  // Public tier: anyone with the link can read these pages, no password. Nothing here reads the database.
+  const PUBLIC = ['home', 'itinerary', 'expect', 'food', 'culture', 'glossary'];
+  const PUBNAV = [['The trek', [['home', 'Home', '◎'], ['itinerary', 'Itinerary', '⛰']]], NAV[2]];
   const HERO = { overview: 'everestKP', itinerary: 'park', tasks: 'prayerFlags', board: 'sherpa', flights: 'luklaRunway', operator: 'tengboche', budget: 'namcheMarket', training: 'thukla', packing: 'lodgeStreet', medical: 'pheriche', expect: 'lodge', food: 'dalbhat', culture: 'boudha', glossary: 'amaDablam', settings: 'pumori' };
 
   function pageHead(key, sub, owner) {
@@ -370,6 +375,7 @@
   // ── profiles: one item per person (section 'profile', owner = who) ──
   const profileOf = (who) => S.items.find((i) => i.section === 'profile' && i.kind === 'profile' && i.owner === who);
   function applyProfiles() {
+    if (!S.me) return;
     PEOPLE.forEach((p) => { const pr = profileOf(p), d = (pr && pr.data) || {};
       COLORS[p] = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : BASE_COLORS[p];
       if (pr && pr.image_url) PHOTOS[p] = pr.image_url; else delete PHOTOS[p]; });
@@ -571,6 +577,32 @@
     <h3 class="sec">The route at a glance</h3>
     <div class="card">${profileSVG(null)}</div>
     <div class="tiles">${[['itinerary', 'Itinerary', 'park', 'Nepal and Delhi, every stop explained'], ['flights', 'Flights', 'luklaRunway', 'Booked: Miami · Kathmandu · Delhi'], ['operator', 'Nepal Hiking Team', 'tengboche', 'What\'s included, open questions'], ['training', 'Training', 'thukla', 'Adam\'s program and the log'], ['packing', 'Packing', 'lodgeStreet', 'Norah\'s lists, per person'], ['medical', 'Medical', 'pheriche', 'Altitude, meds, vaccines']].map(([k, t2, im, d]) => `<a class="tile" href="#/${k}" style="--img:url('${IMG[im].src}')"><b>${t2}</b><span>${d}</span></a>`).join('')}</div>`;
+  };
+
+  pages.home = () => {
+    const t = trip(); const left = Math.round((t.leaveD - todayUTC()) / 864e5);
+    return `
+    <header class="hero" style="--img:url('${IMG.everestKP.src}')">
+      <div class="hero-in">
+        <div class="crumb">Everest Base Camp · Khumbu, Nepal · May 2027</div>
+        <h1>Larbi, Adam &amp; Norah<br><span>to Everest Base Camp</span></h1>
+        <div class="count"><b>${left > 0 ? left : 0}</b><span>days until we leave<br>${esc(t.leave)}</span></div>
+      </div>
+    </header>
+    <section class="card pub-intro"><p class="lead">In May 2027 the three of us are walking to Everest Base Camp (5,364 m) with Nepal Hiking Team: 12 days on the trail from Lukla up the Khumbu valley to Base Camp and Kala Patthar and back, then three nights in Delhi on the way home. This is our itinerary, for friends and family who want to follow along.</p>
+      <p class="muted">Every day has its own page with the route, the villages, the altitude and photos. Click a day below or a point on the profile.</p></section>
+    <div class="facts">
+      <div><small>Leave Miami</small><b>${t.leave}</b><em>via Istanbul</em></div>
+      <div><small>Land Kathmandu</small><b>${t.day(1)}</b><em>Day 1</em></div>
+      <div><small>On the trail</small><b>12 days</b><em>Lukla and back</em></div>
+      <div><small>Base Camp</small><b>${t.day(10)}</b><em>5,364 m</em></div>
+      <div><small>Kala Patthar</small><b>${t.day(11)}</b><em>5,545 m · high point</em></div>
+      <div><small>Delhi</small><b>${t.day(17)}</b><em>3 nights</em></div>
+      <div><small>Home</small><b>${t.homeDay}</b><em>Miami</em></div>
+    </div>
+    <h3 class="sec">The route at a glance</h3>
+    <div class="card">${profileSVG(null)}<p class="muted center">Sleeping altitude by day. Peaks show the day's highest point.</p></div>
+    <div class="tiles">${[['itinerary', 'Itinerary', 'park', 'All 20 days, every stop explained'], ['expect', 'What to expect', 'lodgeStreet', 'Teahouses, weather, a day on the trail'], ['food', 'Food', 'pheriche', 'What we eat at altitude'], ['culture', 'Culture & etiquette', 'tengboche', 'Being a good guest in the Khumbu'], ['glossary', 'Places & words', 'thukla', 'Every village, mountain and word']].map(([k, t2, im, d]) => `<a class="tile" href="#/${k}" style="--img:url('${IMG[im].src}')"><b>${t2}</b><span>${d}</span></a>`).join('')}</div>`;
   };
 
   function profileSVG(active) {
@@ -1426,26 +1458,27 @@
 
   // ── rendering & events ─────────────────────────────────────────────────
   let route = { page: 'overview', arg: null };
-  function parseRoute() { const h = location.hash.replace(/^#\/?/, '').split('/'); route = { page: pages[h[0]] ? h[0] : 'overview', arg: h[1] || null }; }
+  function parseRoute() { const h = location.hash.replace(/^#\/?/, '').split('/'); const def = S.me ? 'overview' : 'home';
+    route = { page: pages[h[0]] ? h[0] : (!S.me && h[0] === 'signin' ? 'signin' : def), arg: h[1] || null }; }
 
   function shell() {
     const t = trip(); const left = Math.max(0, Math.round((t.leaveD - todayUTC()) / 864e5));
     $('#app').innerHTML = `
-      <aside class="side"><a class="brand" href="#/overview"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M1 27 L14 8 L20 16 L26 6 L39 27 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M23 10.5 L26 6 L29 10.5" fill="currentColor"/></svg><span><b>EBC 2027</b><small>${left} days to go</small></span></a>
-        <nav>${NAV.map(([g, arr]) => `<div class="ng"><div class="ngt">${g}</div>${arr.map(([k, tl, ic, own]) => `<a href="#/${k}" data-nav="${k}"><i>${ic}</i><span>${tl}</span>${own ? `<em style="--c:${COLORS[own]}">${own[0]}</em>` : ''}</a>`).join('')}</div>`).join('')}</nav>
-        <div class="me">${meBlock()}</div></aside>
+      <aside class="side" data-pub="${!S.me}"><a class="brand" href="#/${S.me ? 'overview' : 'home'}"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M1 27 L14 8 L20 16 L26 6 L39 27 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M23 10.5 L26 6 L29 10.5" fill="currentColor"/></svg><span><b>EBC 2027</b><small>${left} days to go</small></span></a>
+        <nav>${(S.me ? NAV : PUBNAV).map(([g, arr]) => `<div class="ng"><div class="ngt">${g}</div>${arr.map(([k, tl, ic, own]) => `<a href="#/${k}" data-nav="${k}"><i>${ic}</i><span>${tl}</span>${own ? `<em style="--c:${COLORS[own]}">${own[0]}</em>` : ''}</a>`).join('')}</div>`).join('')}</nav>
+        <div class="me">${S.me ? meBlock() : `<a href="#/signin" class="me-p pub-in"><i>🔒</i><span><b>Family sign in</b><small>Larbi · Adam · Norah</small></span></a>`}</div></aside>
       <button class="burger" aria-label="Menu">☰</button>
       <main id="main"></main>`;
     $('.burger').onclick = () => document.body.classList.toggle('nav-open');
   }
 
   function render() {
-    if (!S.me) return;
-    if (!$('.side')) shell();
     parseRoute();
+    if (!S.me && (route.page === 'signin' || !PUBLIC.includes(route.page))) { if (!token) loginScreen(); return; }
+    if (!$('.side') || $('.side').dataset.pub !== String(!S.me)) shell();
     $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === route.page));
     applyProfiles();
-    const main = $('#main'); main.innerHTML = pages[route.page](route.arg);
+    const main = $('#main'); main.innerHTML = pages[route.page](route.arg); tidy(main);
     document.title = (TITLES[route.page] || 'EBC 2027') + ' · EBC Trek 2027';
     bind(main); updateSync();
     document.body.classList.remove('nav-open');
@@ -1455,7 +1488,7 @@
     const main = $('#main'); if (!main) return;
     const ae = document.activeElement; if (ae && main.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.value) return;
     const y = window.scrollY; const focusList = ae && ae.closest && ae.closest('[data-list]') && ae.closest('[data-list]').dataset.list;
-    applyProfiles(); main.innerHTML = pages[route.page](route.arg);
+    applyProfiles(); main.innerHTML = pages[route.page](route.arg); tidy(main);
     bind(main); window.scrollTo(0, y); updateSync();
     if (focusList) { const inp = $(`[data-list="${focusList}"] .adder input`); if (inp) inp.focus(); }
   }
@@ -1495,7 +1528,9 @@
     const pw = $('[data-setpw]', root); if (pw) pw.onsubmit = async (e) => { e.preventDefault(); try { await rpc('ebc_change_password', { p_old: pw.old.value, p_new: pw.new.value }); pw.reset(); toast('Password changed. Share the new one with the others.', 'ok'); } catch (err) { toast(/bad_password/.test(err.message) ? 'The current password is wrong.' : err.message, 'bad'); } };
     const so = $('[data-signout]', root); if (so) so.onclick = () => signOut();
   }
-  function softRenderForce() { applyProfiles(); const main = $('#main'); const y = window.scrollY; main.innerHTML = pages[route.page](route.arg); bind(main); window.scrollTo(0, y); }
+  // Visitors get no pinboards; drop the empty cards they leave behind.
+  function tidy(main) { if (!S.me) $$('section.card', main).forEach((c) => { if (!c.innerHTML.trim()) c.remove(); }); }
+  function softRenderForce() { applyProfiles(); const main = $('#main'); const y = window.scrollY; main.innerHTML = pages[route.page](route.arg); tidy(main); bind(main); window.scrollTo(0, y); }
 
   // ── login ──────────────────────────────────────────────────────────────
   async function loginScreen(msg) {
@@ -1513,23 +1548,25 @@
       <label>Family password<span class="pwbox"><input type="password" name="pw" required autocomplete="current-password" placeholder="${DEMO ? 'demo' : ''}"><button type="button" class="eye" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></span></label>
       ${msg ? `<p class="err">${esc(msg)}</p>` : ''}<button class="btn wide">Sign in</button>
       ${DEMO ? '<p class="muted tiny">Demo mode: the password is "demo" and data stays in this browser.</p>' : ''}
+      <p class="center"><a class="lnk" href="#/home">← Back to the trip page</a></p>
     </form></div>`;
     const f = $('.login-card');
     const eye = $('.eye', f); eye.onclick = () => { const show = f.pw.type === 'password'; f.pw.type = show ? 'text' : 'password';
       eye.classList.toggle('on', show); eye.title = eye.ariaLabel = show ? 'Hide password' : 'Show password'; f.pw.focus(); };
     f.onsubmit = async (e) => { e.preventDefault(); const btn = $('button', f); btn.disabled = true; btn.textContent = 'Signing in…';
-      try { const r = await api.rpc('ebc_login', { p_member: f.m.value, p_password: f.pw.value }); token = r.token; localStorage.setItem('ebc.token', token); localStorage.setItem('ebc.lastMember', f.m.value); await boot(); }
+      try { const r = await api.rpc('ebc_login', { p_member: f.m.value, p_password: f.pw.value }); token = r.token; localStorage.setItem('ebc.token', token); localStorage.setItem('ebc.lastMember', f.m.value); if (!S.me && /^#\/?(signin|home)?$/.test(location.hash)) history.replaceState(null, '', '#/overview'); await boot(); }
       catch (err) { loginScreen(/bad_login/.test(err.message) ? 'Wrong password. Try again.' : 'Couldn\'t sign in: ' + err.message); } };
   }
 
   async function signOut(expired) {
     try { if (!expired) await rpc('ebc_logout'); } catch (e) { /* ignore */ }
     token = null; S = { me: null, settings: {}, lists: [], items: [] }; localStorage.removeItem('ebc.token'); localStorage.removeItem('ebc.cache');
-    loginScreen(expired ? 'Please sign in again.' : '');
+    if (expired) return loginScreen('Please sign in again.');
+    $('#app').innerHTML = ''; if (location.hash !== '#/home') location.hash = '#/home'; else render();
   }
 
   async function boot() {
-    if (!token) return loginScreen();
+    if (!token) return render();
     const cached = localStorage.getItem('ebc.cache');
     if (cached) { try { S = JSON.parse(cached); shell(); render(); } catch (e) { /* ignore */ } }
     try {
