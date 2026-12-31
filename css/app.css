@@ -395,12 +395,15 @@ details.note[open]{padding-bottom:12px} details.note h3{margin-top:22px}
 
 /* login */
 .login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,rgba(8,10,13,.3),rgba(8,10,13,.85)),var(--img) center 30%/cover}
-.login-card{width:min(420px,100%);background:rgba(20,25,31,.86);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:28px 28px 24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.login-card{width:min(520px,100%);background:rgba(20,25,31,.86);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:28px 28px 24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
 .login-card .brand{padding:0 0 6px} .login-card label{margin:14px 0}
-.whos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.whoopt{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:var(--ink);font-size:14px;font-weight:600}
-.whoopt input{position:absolute;opacity:0;pointer-events:none} .whoopt .av{width:42px;height:42px;font-size:18px}
-.whoopt:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.whos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px}
+.whoopt{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 8px 14px;border:1px solid var(--line);border-radius:16px;cursor:pointer;color:var(--ink);font-size:15px;font-weight:700;transition:transform .15s,border-color .15s,background .15s}
+.whoopt input{position:absolute;opacity:0;pointer-events:none} .whoopt .av{width:112px;height:112px;font-size:46px;box-shadow:0 0 0 3px var(--c),0 10px 24px rgba(0,0,0,.45);transition:transform .15s,filter .15s,box-shadow .15s;filter:saturate(.75) brightness(.85)}
+.whoopt:hover{transform:translateY(-2px)} .whoopt:hover .av{filter:none}
+.whoopt:has(input:checked) .av{filter:none;transform:scale(1.06);box-shadow:0 0 0 4px var(--c),0 0 28px color-mix(in srgb,var(--c) 60%,transparent),0 10px 24px rgba(0,0,0,.45)}
+.whoopt:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+@media (max-width:520px){.whoopt .av{width:76px;height:76px;font-size:32px}}
 .err{color:var(--bad);font-size:13.5px}
 
 @media (max-width:1100px){ .exhalves{grid-template-columns:1fr} .exhalf+.exhalf .exsub{margin-top:18px;padding-top:16px;border-top:1px solid var(--line2)}

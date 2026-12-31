@@ -8,6 +8,8 @@
   const PEOPLE = ['Larbi', 'Adam', 'Norah'];
   const BASE_COLORS = { Larbi: '#6eaedf', Adam: '#62c79b', Norah: '#e48fc6' };
   const COLORS = Object.assign({}, BASE_COLORS), PHOTOS = {};
+  const FACES_KEY = 'ebc.faces' + (DEMO ? '.demo' : '');
+  try { const c = JSON.parse(localStorage.getItem(FACES_KEY) || '{}'); Object.assign(COLORS, c.colors || {}); Object.assign(PHOTOS, c.photos || {}); } catch (e) { /* none yet */ }
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
@@ -370,6 +372,7 @@
     PEOPLE.forEach((p) => { const pr = profileOf(p), d = (pr && pr.data) || {};
       COLORS[p] = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : BASE_COLORS[p];
       if (pr && pr.image_url) PHOTOS[p] = pr.image_url; else delete PHOTOS[p]; });
+    try { localStorage.setItem(FACES_KEY, JSON.stringify({ colors: COLORS, photos: PHOTOS })); } catch (e) { /* storage full */ }
     const me = $('.me'); if (me && S.me) me.innerHTML = meBlock();
   }
   const meBlock = () => `<a href="#/profile" data-nav="profile" class="me-p">${avatar(S.me)}<span><b>${esc(S.me)}</b><small id="sync">synced</small></span></a><a href="#/settings" data-nav="settings" class="me-s" title="Settings">⚙</a>`;
