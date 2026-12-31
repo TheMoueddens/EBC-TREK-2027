@@ -354,7 +354,7 @@
   // ── pages ──────────────────────────────────────────────────────────────
   const NAV = [
     ['Plan', [['overview', 'Overview', '◎'], ['itinerary', 'Itinerary', '⛰'], ['tasks', 'Tasks', '✓'], ['board', 'Message board', '✉']]],
-    ['Get ready', [['flights', 'Flights', '✈'], ['operator', 'Trekking company', '⚑'], ['budget', 'Budget', '$'], ['training', 'Training', '↗', 'Adam'], ['packing', 'Packing list', '▣', 'Norah'], ['medical', 'Medical & medication', '✚', 'Norah']]],
+    ['Get ready', [['flights', 'Flights', '✈'], ['operator', 'Trekking company', '⚑'], ['budget', 'Budget', '$'], ['training', 'Training', '↗'], ['packing', 'Packing list', '▣'], ['medical', 'Medical & medication', '✚']]],
     ['Know before you go', [['expect', 'What to expect', '☼'], ['food', 'Food & nutrition', '◍'], ['culture', 'Culture & etiquette', '☸'], ['glossary', 'Places & words', 'Aa']]],
   ];
   const TITLES = {}; NAV.forEach(([, a]) => a.forEach(([k, t]) => (TITLES[k] = t))); TITLES.settings = 'Settings'; TITLES.profile = 'Profile';
@@ -539,7 +539,7 @@
     const upcoming = open.filter((i) => i.due).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 7);
     const msgs = items((i) => i.section === 'board' && i.kind === 'message').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 3);
     const doneP = tasks.length ? Math.round(100 * (tasks.length - open.length) / tasks.length) : 0;
-    const roles = { Larbi: ['Flights, Nepal Hiking Team, budget, bookings', 'flights'], Adam: ['Training program', 'training'], Norah: ['Clothing, packing and medication', 'packing'] };
+    const roleOf = (p) => { const pr = profileOf(p); return (pr && pr.data && pr.data.role) || ''; };
     return `
     <header class="hero" style="--img:url('${IMG.everestKP.src}')">
       <div class="hero-in">
@@ -558,7 +558,7 @@
       <div><small>Budget</small><b>${money(budgetTotal())}</b><em>per person</em></div>
     </div>
     <div class="grid3 roles">${PEOPLE.map((p) => { const mine = open.filter((i) => i.owner === p); const nx = mine.filter((i) => i.due).sort((a, b) => a.due.localeCompare(b.due))[0];
-      return `<a class="card role" href="#/${roles[p][1]}" style="--c:${COLORS[p]}"><div class="role-h">${avatar(p)}<div><b>${p}</b><small>${roles[p][0]}</small></div></div>
+      return `<a class="card role" href="#/profile/${p}" style="--c:${COLORS[p]}"><div class="role-h">${avatar(p)}<div><b>${p}</b>${roleOf(p) ? `<small>${esc(roleOf(p))}</small>` : ""}</div></div>
         <div class="role-n"><b>${mine.length}</b> open task${mine.length === 1 ? '' : 's'}</div>${nx ? `<div class="role-next">Next: ${esc(nx.title)} <span class="due">${fmtD(parseD(nx.due))}</span></div>` : '<div class="role-next muted">Nothing due.</div>'}</a>`; }).join('')}</div>
     <div class="grid2">
       <section class="card"><header><h4>Coming up</h4><span class="grow"></span><span class="prog">${doneP}% of tasks done</span><span class="bar"><i style="width:${doneP}%"></i></span></header>
@@ -689,7 +689,7 @@
   pages.flights = () => {
     const t = trip();
     const opts = items((i) => i.section === 'flights' && i.kind === 'flight').sort((a, b) => (a.data.price || 9e9) - (b.data.price || 9e9));
-    return pageHead('flights', `Booked. Leave Miami ${t.leave} · land Kathmandu ${t.day(1)} · Delhi ${t.day(17)} · home ${t.homeDay}`, 'Larbi') + bookedTrip() + GUIDE.flights(t) + `
+    return pageHead('flights', `Booked. Leave Miami ${t.leave} · land Kathmandu ${t.day(1)} · Delhi ${t.day(17)} · home ${t.homeDay}`) + bookedTrip() + GUIDE.flights(t) + `
       <div class="pinhead"><h3>Options we compared</h3><button class="btn sm" data-new-flight>+ Add an option</button></div>
       <div class="card"><table class="tbl flights"><thead><tr><th></th><th>Airline</th><th>From</th><th>Outbound</th><th>Return</th><th>Stops</th><th>Time</th><th class="r">Per person</th><th class="r">×3</th><th></th></tr></thead><tbody>
       ${opts.map((o) => `<tr data-id="${o.id}" class="${o.data.chosen ? 'chosen' : ''}"><td><button class="star${o.data.chosen ? ' on' : ''}" data-choose title="Mark as our pick">★</button></td>
@@ -721,7 +721,7 @@
       <div class="card fare"><div><small>Changes</small><b>${esc(T.fare.change)}</b></div><div><small>Refunds</small><b>${esc(T.fare.refund)}</b></div><div><small>Bags</small><b>${esc(T.fare.bags)}</b></div></div>`;
   }
 
-  pages.operator = () => pageHead('operator', 'Nepal Hiking Team · 17-day private Everest Base Camp trek', 'Larbi') + GUIDE.operator(trip()) + `<h3 class="sec">Open questions and notes</h3>` + listsBlock('operator') + `<section class="card">${pinboard('operator', 'Emails, documents & links')}</section>`;
+  pages.operator = () => pageHead('operator', 'Nepal Hiking Team · 17-day private Everest Base Camp trek') + GUIDE.operator(trip()) + `<h3 class="sec">Open questions and notes</h3>` + listsBlock('operator') + `<section class="card">${pinboard('operator', 'Emails, documents & links')}</section>`;
 
   function budgetTotal() {
     const b = items((i) => i.kind === 'budget' && !(i.data && i.data.reserve));
@@ -737,7 +737,7 @@
     const row = (r) => `<tr data-id="${r.id}"><td><b>${esc(r.title)}</b>${r.body ? `<div class="muted tiny">${esc(r.body)}</div>` : ''}</td>
       <td class="r"><input class="num" type="number" data-pp value="${esc(r.data.pp || 0)}"></td><td class="r">${money((r.data.pp || 0) * 3)}</td>
       <td><select data-status>${Object.entries(st).map(([k, v]) => `<option value="${k}" ${r.data.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td><td class="r"><button class="icon" data-edit>✎</button></td></tr>`;
-    return pageHead('budget', 'Per person, all in. Edit any number. It saves automatically when you click away or press Enter, and the totals update for everyone.', 'Larbi') + `
+    return pageHead('budget', 'Per person, all in. Edit any number. It saves automatically when you click away or press Enter, and the totals update for everyone.') + `
       <div class="card budgetbar"><div class="bb-h"><div><small>Per person</small><b>${money(tot)}</b></div><div><small>For three</small><b>${money(tot * 3)}</b></div><div><small>Target</small><b>$3,500–4,500</b></div><div><small>Reserve (if needed)</small><b>${money(res.reduce((s, i) => s + (Number(i.data.pp) || 0), 0))}</b></div></div>
         <div class="meter"><span class="band" style="left:${pos(lo)}%;width:${pos(hi) - pos(lo)}%"></span><span class="mk ${tot > hi ? 'over' : ''}" style="left:${pos(tot)}%"></span></div>
         <div class="meter-l"><span style="left:${pos(lo)}%">$3.5k</span><span style="left:${pos(hi)}%">$4.5k</span></div></div>
@@ -838,7 +838,7 @@
   pages.training = (arg) => {
     const tab = ['program', 'regimen'].indexOf(arg) >= 0 ? arg : '';
     const tabs = `<nav class="tabs">${TRAIN_TABS.map(([k, t]) => `<a href="#/training${k ? '/' + k : ''}" class="${k === tab ? 'on' : ''}">${t}</a>`).join('')}</nav>`;
-    return pageHead('training', null, 'Adam') + tabs + (tab === 'program' ? trainProgram() : tab === 'regimen' ? trainRegimen() : trainLog());
+    return pageHead('training', null) + tabs + (tab === 'program' ? trainProgram() : tab === 'regimen' ? trainRegimen() : trainLog());
   };
 
   // ── the EBC route as a distance / elevation-gain profile ───────────────
@@ -1405,8 +1405,8 @@
     $$('[data-ms-edit]', root).forEach((b) => (b.onclick = () => { const m = findItem(b); if (m) editMilestone(Object.assign({}, m)); }));
   }
 
-  pages.packing = () => pageHead('packing', 'What goes in the duffel and the daypack, for each of us.', 'Norah') + GUIDE.packing(trip()) + packSummary() + listsBlock('packing', { kind: 'pack' }) + `<section class="card">${pinboard('packing', 'Gear research: links & photos')}</section>`;
-  pages.medical = () => pageHead('medical', 'Altitude, medication, vaccines and staying well on the trail.', 'Norah') + GUIDE.medical(trip()) + `<h3 class="sec">Our lists</h3>` + listsBlock('medical') + `<section class="card">${pinboard('medical', 'Medical research: links & notes')}</section>`;
+  pages.packing = () => pageHead('packing', 'What goes in the duffel and the daypack, for each of us.') + GUIDE.packing(trip()) + packSummary() + listsBlock('packing', { kind: 'pack' }) + `<section class="card">${pinboard('packing', 'Gear research: links & photos')}</section>`;
+  pages.medical = () => pageHead('medical', 'Altitude, medication, vaccines and staying well on the trail.') + GUIDE.medical(trip()) + `<h3 class="sec">Our lists</h3>` + listsBlock('medical') + `<section class="card">${pinboard('medical', 'Medical research: links & notes')}</section>`;
   pages.expect = () => pageHead('expect', 'Teahouses, weather, a day on the trail, money and connectivity.') + GUIDE.expect(trip()) + `<section class="card">${pinboard('expect')}</section>`;
   pages.food = () => pageHead('food', 'What you\'ll eat on the trail, and how to fuel 12 days of walking at altitude.') + GUIDE.food(trip()) + listsBlock('food', { kind: 'pack' }) + `<section class="card">${pinboard('food')}</section>`;
   pages.culture = () => pageHead('culture', 'How to be a good guest in the Khumbu.') + GUIDE.culture(trip()) + `<section class="card">${pinboard('culture')}</section>`;
